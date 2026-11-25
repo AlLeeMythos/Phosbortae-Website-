@@ -1,5 +1,0 @@
-@font-face{font-family:Startlinie;src:url("Startlinie-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-:root{--smaragd:#103e30;--smaragd-licht:#39775b;--nacht:#071e18;--gold:#f8c373;--gold-licht:#f6ebbc;--gold-schatten:#aa8551;--metall:linear-gradient(130deg,#fff3ce,#f8c373 43%,#f6ebbc 65%,#dba352)}
-.startlinie-schrift{font-family:Startlinie,Georgia,serif;font-weight:400}
-.startlinie-gold{color:#f6ebbc}
-@supports (background-clip:text){.startlinie-gold{background:var(--metall);background-clip:text;color:transparent}}

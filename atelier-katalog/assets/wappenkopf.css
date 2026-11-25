@@ -1,5 +1,0 @@
-.phos-kopf{background:linear-gradient(110deg,#0a3125 0%,#13503a 48%,#155c42 80%,#104331 100%)}
-.phos-marke{display:flex;align-items:center;gap:10px}
-.phos-marke .phos-wappen{width:41px;height:auto;object-fit:contain}
-.phos-marke .phos-wort{width:127.734px;height:auto}
-@media(max-width:600px){.phos-marke .phos-wort{width:114.969px}}
