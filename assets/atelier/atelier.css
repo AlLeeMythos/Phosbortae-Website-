@@ -1,0 +1,13 @@
+.atelier-lead{display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);align-items:center;gap:clamp(1.25rem,4vw,4rem);padding:2rem 0 2.4rem}
+.atelier-lead h1{font-size:clamp(2.6rem,5vw,5.3rem);line-height:1.03;max-width:12ch;color:#f4dfa9;margin:.4rem 0 1.1rem}
+.atelier-lead p{max-width:42ch}.atelier-lead img{width:100%;height:auto;display:block;border-bottom:2px solid #c3a569}
+.atelier-nav{display:flex;flex-wrap:wrap;gap:.55rem 1.6rem;padding:.85rem 0;border-block:1px solid #9caa8266;align-items:center}
+.atelier-group{padding:2.8rem 0 .75rem;scroll-margin-top:6rem}.atelier-group h2{font-size:clamp(2.1rem,4vw,3.6rem);line-height:1.12;color:#f1daa9;margin:0 0 .55rem}
+.atelier-group>p{max-width:62ch;margin:0 0 1.35rem}
+.atelier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 1.15rem}.atelier-item{margin:0;min-width:0;scroll-margin-top:6rem}
+.atelier-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.atelier-item h3{color:#f4e2b7;margin:.65rem 0 .1rem;font-size:clamp(1.2rem,2vw,1.7rem)}
+.atelier-item>a{display:block;text-decoration:none}.atelier-item>a:hover h3{text-decoration:underline}.atelier-item p{font-size:.94rem;margin:.2rem 0 .5rem}.atelier-item label{display:inline-flex;align-items:center;gap:.45rem;font-size:.85rem;margin:.25rem .55rem .25rem 0;cursor:pointer}.atelier-item input{width:auto}.atelier-item legend{font-size:.78rem}.atelier-item fieldset{border:0;padding:0;margin:0;min-width:0}
+.atelier-detail-photo{margin:1rem 0}.atelier-detail-photo img{width:100%;display:block;max-width:43rem}.atelier-detail-photo figcaption{margin:.4rem 0;font-size:.88rem}
+@media(max-width:760px){.atelier-lead{display:flex;flex-direction:column;align-items:stretch;gap:1rem;padding:1.2rem 0}.atelier-lead h1{max-width:none}.atelier-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem .7rem}.atelier-group{padding-top:2rem}}
+@media(max-width:380px){.atelier-grid{grid-template-columns:1fr}}
+@media print{.atelier-nav,.atelier-item fieldset,.atelier-selection{display:none}.atelier-item,.atelier-detail-photo{break-inside:avoid}.atelier-group h2,.atelier-item h3,.atelier-lead h1{color:#111}}

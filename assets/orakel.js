@@ -1,0 +1,20 @@
+"use strict";
+const form = document.querySelector("#orakel");
+const result = document.querySelector("#result");
+const en = document.documentElement.lang === "en";
+const activities = en ? ["A listening conversation", "A short piece of writing", "A visual study", "An invitation to collaborate"] : ["Ein Zuhörgespräch", "Ein kurzer Textbeitrag", "Eine Bildstudie", "Eine Einladung zur Zusammenarbeit"];
+const steps = en ? ["Invite someone to talk about a topic they choose. Agree first on what can be shared.", "Write a first paragraph in your own words. Show it to someone only if you want feedback.", "Make a first draft on paper and choose the detail you want a viewer to notice first.", "Find a small task for two people. Ask each what they would like to contribute."] : ["Lade jemanden zu einem Gespräch über ein selbst gewähltes Thema ein. Vereinbart vorher, was davon geteilt werden darf.", "Schreib einen ersten Absatz mit deinen eigenen Worten. Zeig ihn jemandem, wenn du Rückmeldung möchtest.", "Mach einen ersten Entwurf auf Papier. Wähle das Detail, das zuerst ins Auge fallen soll.", "Such eine kleine Aufgabe für zwei Menschen. Frag beide, was sie selbst einbringen möchten."];
+const strengths = en ? ["Listening can help you notice what another person means.", "Writing helps you capture ideas in words.", "Design can make a thought visible to others.", "Organisation can help you make the first step manageable."] : ["Deine Stärke im Zuhören hilft dir, die Sicht eines anderen Menschen wahrzunehmen.", "Deine Stärke im Schreiben hilft dir, Gedanken in Worte zu fassen.", "Dein gestalterischer Blick hilft dir, eine Idee für andere sichtbar zu machen.", "Dein Organisationstalent hilft dir, den ersten Schritt überschaubar zu halten."];
+form.addEventListener("change", () => {result.hidden = true;});
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const interest = form.elements.interest.selectedOptions[0].text;
+  const skill = Number(form.elements.skill.value);
+  const activity = Number(form.elements.activity.value);
+  const choice = form.elements.activity.selectedOptions[0].text;
+  const h = document.createElement("h2"); h.textContent = activities[activity];
+  const why = document.createElement("p");
+  why.textContent = en ? "Your chosen theme is “" + interest + "”. You selected “" + choice + "” as your activity, which is why this role fits. " + strengths[skill] : "Dein Thema ist „" + interest + "“. Du möchtest „" + choice + "“. Darum passt dieses Aufgabenfeld zu deiner Auswahl. " + strengths[skill];
+  const next = document.createElement("p"); next.textContent = steps[activity];
+  result.replaceChildren(h,why,next); result.hidden = false; result.focus();
+});

@@ -1,0 +1,33 @@
+/* Gemeinsamer digitaler Seitenkopf. Die Originalfarben im Wappen bleiben im PNG erhalten. */
+@media screen {
+  .phos-kopf {
+    background:radial-gradient(ellipse at 12% 70%,#286044 0,transparent 43%),linear-gradient(108deg,#103d2d 0%,#102e24 52%,#091f19 100%) !important;
+    border-block-end:1px solid #9b814f !important;
+  }
+  .phos-kopf .phos-marke {
+    display:inline-flex;align-items:center;gap:clamp(.5rem,1vw,.85rem);
+    flex:none;color:#f6ebbc;text-decoration:none;line-height:1;
+  }
+  .phos-kopf .phos-marke img.phos-wappen {
+    display:block;width:clamp(45px,4.8vw,68px);height:auto;aspect-ratio:1;object-fit:contain;
+    border:0;box-shadow:none;background:transparent;mix-blend-mode:screen;
+    border-radius:50%;mask-image:radial-gradient(circle,#000 57%,#000e 66%,transparent 75%);
+  }
+  .phos-kopf .phos-marke img.phos-wort {
+    display:block;width:clamp(118px,13vw,185px);height:auto;max-width:100%;
+    background:transparent;border:0;box-shadow:none;
+  }
+  @media(max-width:370px){
+    .phos-kopf .phos-marke{gap:5px}
+    .phos-kopf .phos-marke img.phos-wort{width:100px}
+    .phos-kopf .phos-marke img.phos-wappen{width:39px}
+  }
+}
+
+/* Außenring des angenommenen Wappens. */
+@media screen{.phos-kopf .phos-marke img.phos-wappen,.art img[src$="Wappen.png"],.intro-art.crest img[src$="Wappen.png"]{clip-path:circle(36% at 49.9% 48.9%);mask-image:none}}
+@media screen {
+  .art::before,.art::after,.intro-art.crest::after { display:none; }
+  .intro-art.crest { border:none;isolation:auto;background:transparent; }
+  .art img[src$="Wappen.png"],.intro-art.crest img[src$="Wappen.png"] { mix-blend-mode:screen; }
+}
