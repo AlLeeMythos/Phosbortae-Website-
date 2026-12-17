@@ -1,0 +1,38 @@
+/* Klarlack, Licht und Reflexe aus CSS; die vorgegebenen Bildmotive bleiben außerhalb der Website. */
+:root {
+  --kante: linear-gradient(104deg,transparent 71%,#b5ff8b09 74.4%,#b5ff8b24 75.15%,#d1ffa53d 75.48%,#ddffb862 75.59%,#9afa6e25 75.85%,transparent 77.0%,#00190750 78.9%,#001206a1 81.5%,#00180768 84.2%,transparent 90%);
+  --dunkel: #031409;
+  --linie: #b6a75265;
+  --gold: #f7d064;
+  --metall: linear-gradient(168deg,#fff1ad 1%,#f4d15d 26%,#d1a344 44%,#fff5b4 49%,#edbb3b 57%,#d7a646 73%,#ffe191 96%);
+  --lack: radial-gradient(ellipse 29% 160% at 75% 37%,#5cad3d30 0%,#3c9b3928 16%,transparent 67%),
+    linear-gradient(104deg,#041208 0%,#092e15 12%,#104423 25%,#092f14 37%,#05220e 52%,#0d3a18 61%,#1b5924 70%,#2d7533 76.5%,#21612a 81%,#113d1a 88%,#041a0c 100%);
+}
+html {background:var(--dunkel);color:#fff;color-scheme:dark}
+body,body.raum {isolation:isolate;position:relative;min-height:100vh;background:transparent;color:#fff}
+body::before {content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:url(assets/mikrokorn.png),var(--kante),linear-gradient(170deg,transparent 45%,#01150749 100%),var(--lack)}
+header,footer,.raum header,.raum footer {background:linear-gradient(100deg,#021208e8,#062514d4 60%,#11351ae3);border-color:var(--linie);color:white}
+main a,nav a,footer a,.raum main a,.raum footer a {color:var(--gold)}
+h1:not(:has(img)),h2,.cards strong,.motto strong,.hero strong,.raum .motto strong {
+  color:var(--gold);background-image:url(assets/goldkorn.png),var(--metall);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+h2 a {color:inherit;text-decoration-color:#ffe28d}
+.editorial,.cards,.support {background:linear-gradient(106deg,#041d10dc,#092d18bc 59%,#103a1bc2);border-color:var(--linie)}
+.button,.call,.raum .open,.raum .call {color:#ffdc81;background:linear-gradient(130deg,#163d20,#072510);border:1px solid #deb958}
+.actions a,.kicker,.label,.raum .kicker {color:#ffe18a}
+.roomlist span,.raum .roomlist span,.roomlist,.roomlist a,.tracklist,.source,.source a{color:inherit}
+.raum .roomlist span,.raum footer,.raum .source {color:#ecf0e9}
+.raum li,.raum section,.raum footer,.cards li+li,.support section+section {border-color:var(--linie)}
+.raum main,.raum .brand,.raum footer {max-width:49rem} .raum footer {background:none}
+.raum .skip:focus,.skip:focus {background:#062210;color:white}
+a:focus-visible,summary:focus-visible {outline:3px solid #ffe394;outline-offset:3px}
+.hilfe::before {background-image:url(assets/mikrokorn.png),linear-gradient(#00180a56,#00150a80),var(--lack)}
+.hilfe .support{background:#052416ed}
+@media(max-width:680px){
+ :root {--kante:linear-gradient(99deg,transparent 73%,#b5ff8b0d 78.9%,#b5ff8b28 80.4%,#d1ffa550 80.85%,#ddffb865 81%,#9afa6e25 81.4%,transparent 83%,#00140771 86%,#0014079e 90%,transparent 100%);--lack:linear-gradient(103deg,#04190b 0%,#0e3519 22%,#0b2d15 43%,#0d3718 60%,#1c5423 75%,#29662b 84%,#15441e 92%,#082510 100%)}
+}
+@media(forced-colors:active){body::before{display:none}h1:not(:has(img)),h2,.cards strong,.motto strong,.hero strong,.raum .motto strong{color:CanvasText;-webkit-text-fill-color:CanvasText;background:none}}
+.geschenk,.kontakt {margin-top:2rem;padding:1rem 1.2rem;background:#072414d9;border-block:1px solid #acb8b877}.geschenk p{margin:0}.kontakt summary{cursor:pointer;color:#ffe28d}
+
+.werkzugang{margin-block:2rem;padding:1.3rem;background:#072414e8;border-block:1px solid #a48d55}.werkzugang summary,.werkzugang label{font-weight:600;color:#ffe295}.werkzugang summary{cursor:pointer}.werkzugang textarea{display:block;width:min(100%,45rem);margin-block:.6rem;padding:.7rem;font:inherit;color:white;background:#091c13;border:1px solid #bba55e;border-radius:.2rem}.werkzugang figure{margin:1rem 0}.werkzugang img{width:min(100%,26rem);height:auto}.werkzugang blockquote{margin:1rem 0;color:#ffe295}
