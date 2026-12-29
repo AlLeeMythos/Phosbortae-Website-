@@ -85,6 +85,7 @@ function render(){
  const brand=(cls,img)=>id==='start'?'<span class="'+cls+'">'+img+'</span>':markenlink('start',cls,img);
  $('header').innerHTML=brand('logo',markenbild)+'<nav>'+(id==='zwischenraum'?['ueber','bibliothek']:['ueber','bibliothek','orakel','mitmachen','shop']).map(nav).join('')+'</nav><div class="tools"><div class="pb-language"><span aria-hidden="true">&#127760; DE · РУ · УК · EN · ES</span><select id="portal-language" aria-label="'+tr('Sprache','Язык','Мова','Language','Idioma')+'">'+langs.map((l,n)=>'<option value="'+l+'" lang="'+l+'" '+(lang===l?'selected':'')+'>'+['Deutsch','Русский','Українська','English','Español'][n]+'</option>').join('')+'</select></div><button class="motion" type="button"></button></div>';
  if(window.renderBarrierefreiheit)window.renderBarrierefreiheit(document.querySelector('header .tools'),id,lang);
+ if(window.renderPortalSuche)window.renderPortalSuche(document.querySelector('header .tools'),id,lang,songs);
  const motion=()=>{
   document.body.classList.toggle('still',stop);
   const b=$('.motion'),name=stop?tr('Animation starten','Включить анимацию','Увімкнути анімацію','Start animation','Iniciar animación'):tr('Animation pausieren','Остановить анимацию','Призупинити анімацію','Pause animation','Pausar animación');

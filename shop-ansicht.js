@@ -1,154 +1,254 @@
 (() => {
   "use strict";
-  const labels = [
-    ["Kollektion","Entwürfe von Jean-Paul","Kategorie","Alle Kategorien","Entwürfe","Zur Übersicht","Originaltitel aus dem deutschen Katalog"],
-    ["Коллекция","Эскизы Жан-Поля","Категория","Все категории","Моделей","К обзору","Оригинальные названия из немецкого каталога"],
-    ["Колекція","Ескізи Жана-Поля","Категорія","Усі категорії","Моделей","До огляду","Оригінальні назви з німецького каталогу"],
-    ["Collection","Designs by Jean-Paul","Category","All categories","designs","Back to overview","Original titles from the German catalogue"],
-    ["Colección","Diseños de Jean-Paul","Categoría","Todas las categorías","diseños","Volver al catálogo","Títulos originales del catálogo alemán"]
-  ];
-  const translated={
-    "BOGENSAUM":Array(5).fill("Bogensaum"),
-    "INNENLICHT":Array(5).fill("Innenlicht"),
-    "PHOS STREETWEAR":Array(5).fill("PHOS Streetwear"),
-    "T-SHIRTS":["T-Shirts","Футболки","Футболки","T-shirts","Camisetas"],
-    "HOODIES":["Hoodies","Худи","Худі","Hoodies","Sudaderas con capucha"],
-    "MARKENKOLLEKTION":["Markenkollektion","Фирменная коллекция","Фірмова колекція","Brand collection","Colección de la marca"]
+  // Collection-first navigation over the existing catalogue. IDs, imagery, original titles
+  // and draft availability stay intact; the catalogue's internal collection metadata is untouched.
+  const text = {
+    heading:["Kollektion","Коллекция","Колекція","Collection","Colección"],
+    byline:["Entwürfe von Jean-Paul","Эскизы Жан-Поля","Ескізи Жана-Поля","Designs by Jean-Paul","Diseños de Jean-Paul"],
+    availability:["Kollektion - derzeit keine Bestellungen","Коллекция — сейчас заказы не принимаются","Колекція — наразі замовлення не приймаються","Collection - currently not accepting orders","Colección - por ahora no se aceptan pedidos"],
+    category:["Kollektion wählen","Выберите коллекцию","Оберіть колекцію","Choose a collection","Elegir colección"],
+    originals:["Originaltitel aus dem deutschen Katalog","Оригинальные названия из немецкого каталога","Оригінальні назви з німецького каталогу","Original titles from the German catalogue","Títulos originales del catálogo alemán"],
+    view:["Groß ansehen","Открыть крупно","Відкрити збільшено","View larger","Ver en grande"],
+    close:["Schließen","Закрыть","Закрити","Close","Cerrar"],
+    closeFull:["Bildansicht schließen","Закрыть просмотр изображения","Закрити перегляд зображення","Close image view","Cerrar la vista de imagen"],
+    minus:["Verkleinern","Уменьшить","Зменшити","Zoom out","Alejar"],
+    plus:["Vergrößern","Увеличить","Збільшити","Zoom in","Acercar"],
+    reset:["Zurücksetzen","Сбросить","Скинути","Reset zoom","Restablecer"],
+    zoom:["Zoom","Масштаб","Масштаб","Zoom","Zoom"],
+    window:["Bildbereich — bei Vergrößerung verschiebbar","Область изображения — прокрутка при увеличении","Область зображення — прокручування при збільшенні","Image area — scroll when zoomed","Área de imagen — desplazar al ampliar"],
+    other:["Weitere Entwürfe","Другие эскизы","Інші ескізи","Other designs","Otros diseños"]
   };
-  const hint={
-"INNENLICHT":["Grün außen, Gold im Detail. Beim Öffnen einer Tasche oder in der Bewegung einer Stofffalte wird das Innenlicht sichtbar.","Зелёный снаружи, золотой в деталях. Внутренний свет виден в открытой сумке или в движении складки ткани.","Зелений зовні, золотий у деталях. Внутрішнє світло видно у відкритій сумці або в русі складки тканини.","Green outside, gold in the details. Open a bag or move a fold of fabric to reveal the light inside.","Verde por fuera, dorado en los detalles. Al abrir un bolso o al moverse un pliegue de tela se revela la luz interior."],
-"MARKENKOLLEKTION":["Wappen und Schriftzug von PHOSBORTAE auf Kleidung und Alltagsgegenständen.","Герб и надпись PHOSBORTAE на одежде и предметах повседневного обихода.","Герб і напис PHOSBORTAE на одязі та повсякденних речах.","The PHOSBORTAE crest and wordmark on clothing and everyday objects.","El escudo y el nombre de PHOSBORTAE en prendas y objetos cotidianos."],
-"BOGENSAUM":["Ein geschwungener Bogen verbindet Schmuck, Stoffe und Keramik.","Плавная дуга объединяет украшения, текстиль и керамику.","Плавна дуга поєднує прикраси, текстиль і кераміку.","A sweeping arc connects jewellery, textiles and ceramics.","Un arco une joyas, tejidos y cerámica."]};
-  // Families describe the pictured designs. Each selection uses an existing catalogue ID.
-  const families=[
-    ["JP-001 JP-002 JP-003 JP-004 JP-005 JP-006 JP-007 JP-008 JP-009 JP-010 JP-011 JP-012","Shirts mit Sprüchen","Футболки с надписями","Футболки з написами","Slogan T-shirts","Camisetas con frases"],
-    ["JP-020 JP-013 JP-014 JP-015 JP-016 JP-017 JP-018 JP-019 JP-021 JP-022 JP-023 JP-024","Hoodies mit Rückenprint","Худи с надписью на спине","Худі з написом на спині","Back-print hoodies","Sudaderas con frases en la espalda"],
-    ["PB-01 PB-18","Shirts & Tops","Футболки и майки","Футболки й майки","Shirts & tops","Camisetas y tops"],
-    ["PB-02 PB-16 PB-17","Hosen & Shorts","Брюки и шорты","Штани й шорти","Trousers & shorts","Pantalones y pantalones cortos"],
-    ["PB-05 PB-20 PB-22","Sneaker & Socken","Кроссовки и носки","Кросівки й шкарпетки","Trainers & socks","Zapatillas y calcetines"],
-    ["PB-19 PB-21 PB-40","Streetwear-Accessoires","Уличные аксессуары","Вуличні аксесуари","Streetwear accessories","Accesorios urbanos"],
-    ["PB-06 PB-12 PB-13 PB-14","Schmuck","Украшения","Прикраси","Jewellery","Joyería"],
-    ["PB-08 PB-09 PB-10","Bögen im Stoff","Дуги на ткани","Дуги на тканині","Arcs in fabric","Arcos en la tela"],
-    ["PB-11 PB-15","Tasche & Sandale","Сумка и сандалии","Сумка й сандалі","Bag & sandals","Bolso y sandalias"],
-    ["PB-33 PB-32","Keramik & Textilien","Керамика и текстиль","Кераміка й текстиль","Ceramics & textiles","Cerámica y textiles"],
-    ["PB-24 PB-23 PB-25","Gold im Stoff","Золото в ткани","Золото в тканині","Gold in fabric","Dorado en la tela"],
-    ["PB-03 PB-26 PB-27 PB-28","Goldene Details","Золотые детали","Золоті деталі","Gold details","Detalles dorados"],
-    ["PB-04 PB-29 PB-30","Taschen & Etuis","Сумки и футляры","Сумки та футляри","Bags & cases","Bolsos y estuches"],
-    ["PB-31","Kissen","Подушка","Подушка","Cushion","Cojín"],
-    ["PB-34 PB-35 PB-36 PB-37","Zum Tragen","Одежда и аксессуары","Одяг і аксесуари","Wearable designs","Prendas y accesorios"],
-    ["PB-38 PB-39 PB-07","Bücher & Kartenetui","Книги и картхолдер","Книги й візитниця","Books & card holder","Libros y tarjetero"]
+  const idRange=(prefix,a,b)=>Array.from({length:b-a+1},(_,i)=>prefix+String(a+i).padStart(3,"0"));
+  const categories=[
+    {key:"shirts",name:["T-Shirts, Tops & Hemden","Футболки, топы и рубашки","Футболки, топи та сорочки","T-shirts, tops & shirts","Camisetas, tops y camisas"],ids:[...idRange("JP-",1,12),"PB-01","PB-18","PB-23","PB-34"]},
+    {key:"hoodies",name:["Hoodies & Pullover","Худи и свитеры","Худі та светри","Hoodies & jumpers","Sudaderas con capucha y jerséis"],ids:[...idRange("JP-",13,24),"PB-08","PB-09"]},
+    {key:"clothing",name:["Hosen, Röcke & Kleider","Брюки, юбки и платья","Штани, спідниці та сукні","Trousers, skirts & dresses","Pantalones, faldas y vestidos"],ids:["PB-02","PB-16","PB-17","PB-10","PB-24","PB-25"]},
+    {key:"shoes",name:["Schuhe & Socken","Обувь и носки","Взуття та шкарпетки","Shoes & socks","Calzado y calcetines"],ids:["PB-05","PB-20","PB-22","PB-15","PB-28"]},
+    {key:"bags",name:["Taschen & Etuis","Сумки и футляры","Сумки та футляри","Bags & cases","Bolsos y estuches"],ids:["PB-21","PB-11","PB-04","PB-29","PB-30","PB-07","PB-35"]},
+    {key:"jewellery",name:["Schmuck","Украшения","Прикраси","Jewellery","Joyería"],ids:["PB-06","PB-12","PB-13","PB-14","PB-37"]},
+    {key:"accessories",name:["Accessoires","Аксессуары","Аксесуари","Accessories","Accesorios"],ids:["PB-19","PB-40","PB-03","PB-26","PB-27","PB-36"]},
+    {key:"home",name:["Wohnen & Schreiben","Для дома и письма","Для дому та письма","Home & writing","Hogar y escritura"],ids:["PB-31","PB-32","PB-33","PB-38","PB-39"]}
   ];
-  const options=["Entwurf auswählen","Выбрать эскиз","Вибрати ескіз","Select a design","Elegir diseño"];
-  const state={category:"",id:null};
-  function el(tag,text){
-    const node=document.createElement(tag);
-    if(text!==undefined)node.textContent=text;
-    return node;
-  }
-  function control(label,action){
-    const b=el("button",label);b.type="button";b.onclick=action;return b;
-  }
-  function picture(row){
+  // These are the approved creative collection names, independent of the product type.
+  const collections=[
+    {key:"PHOS STREETWEAR",name:Array(5).fill("PHOS Streetwear")},
+    {key:"BOGENSAUM",name:Array(5).fill("Bogensaum")},
+    {key:"INNENLICHT",name:Array(5).fill("Innenlicht")},
+    {key:"WORTATELIER",name:Array(5).fill("Wortatelier")},
+    {key:"MARKENKOLLEKTION",name:["Markenkollektion","Фирменная коллекция","Фірмова колекція","Brand collection","Colección de la marca"]}
+  ];
+  const collectionKey=row=>["T-SHIRTS","HOODIES"].includes(row.category)?"WORTATELIER":row.category;
+  const collectionName=key=>collections.find(c=>c.key===key)?.name||Array(5).fill(key);
+  const state={collection:"PHOS STREETWEAR",anchorId:null};
+  const displayRow=row=>row.id==="JP-002"?{...row,title:"Meine To-do-Liste"}:row;
+  const searchCategory=id=>categories.find(g=>g.ids.includes(id))?.name||text.other;
+  window.PHOSBORTAE_KATALOG_SEARCH=window.PHOSBORTAE_KATALOG.map(displayRow).map(row=>({id:row.id,title:row.title,category:searchCategory(row.id),collectionKey:collectionKey(row),collection:collectionName(collectionKey(row))}));
+  let activeCleanup=null;
+  const el=(tag,content)=>{const n=document.createElement(tag);if(content!==undefined)n.textContent=content;return n};
+  const button=(label,action)=>{const b=el("button",label);b.type="button";b.addEventListener("click",action);return b};
+  function picture(row,decorative=true){
     const img=el("img");
-    img.alt=row.id+" · "+row.title;img.src="shop/"+row.image;
-
+    img.alt=decorative?"":row.id+" – "+row.title;
+    img.src="shop/"+row.image;
+    if(decorative){img.loading="lazy";img.decoding="async"}
     return img;
   }
+  function urlFor(id){
+    const u=new URL(location.href);
+    if(id)u.searchParams.set("shopDesign",id);else u.searchParams.delete("shopDesign");
+    return u.href;
+  }
+  const queryDesign=()=>new URLSearchParams(location.search).get("shopDesign");
+  window.oeffneKatalogEntwurf=()=>false;
   window.zeigeKatalog=function(host,language){
-    const l=labels[language]||labels[0];
-    const rows=window.PHOSBORTAE_KATALOG.map(row=>row.id==="JP-002"?{...row,title:"Meine To-do-Liste"}:row);
-    const categories=[...new Set(rows.map(r=>r.category))];
-    function categoryName(value){return (translated[value]?.[language]) || value}
-    const title=el("h1",l[0]),byline=el("p",l[1]);
-    byline.className="katalog-byline";
-    const filter=el("label",l[2]+" "), select=el("select");
-    const all=el("option",l[3]);all.value="";select.append(all);
-    for(const c of categories){const opt=el("option",categoryName(c));opt.value=c;select.append(opt)}
-    select.value=state.category;filter.append(select);
-    const bar=el("div");bar.className="katalog-filter";
-    const count=el("span");count.setAttribute("role","status");bar.append(filter,count);
-    const gallery=el("div");gallery.className="katalog-raster";
-    const detail=el("dialog");detail.className="katalog-detail";detail.setAttribute("aria-label",l[0]);
-    const note=el("p",l[6]);
-    const availability = [
-      "Kollektion – derzeit keine Bestellungen",
-      "Коллекция – заказы пока не принимаются",
-      "Колекція – замовлення поки не приймаються",
-      "Collection – currently not accepting orders",
-      "Colección – por ahora no se aceptan pedidos"
-    ];
-    const notice=el("p",availability[language]);
-    notice.className="katalog-byline";
-    host.replaceChildren(byline,title,notice);
-    if(language!==0)host.append(note);
-    const line=el("p");line.className="katalog-hinweis";
-    host.append(bar,line,gallery,detail);
+    activeCleanup?.();
+    const l=key=>text[key][language]||text[key][0];
+    const translate=a=>a[language]||a[0];
+    const countLabel=n=>[
+      n+" Entwürfe","Эскизы: "+n,"Ескізи: "+n,n+" designs",n+" diseños"
+    ][language]||n+" Entwürfe";
+    const rows=window.PHOSBORTAE_KATALOG.map(displayRow);
     const byId=new Map(rows.map(row=>[row.id,row]));
     const used=new Set();
-    const groups=[];
-    for(const [ids,...titles] of families){
-      const items=ids.split(" ").map(id=>byId.get(id)).filter(row=>row&&!used.has(row.id));
-      if(!items.length)continue;
+    const groups=categories.map(cat=>{
+      const items=cat.ids.map(id=>byId.get(id)).filter(row=>row&&!used.has(row.id));
       items.forEach(row=>used.add(row.id));
-      groups.push({title:titles[language]||titles[0],items});
+      return {...cat,items};
+    }).filter(g=>g.items.length);
+    const remaining=rows.filter(row=>!used.has(row.id));
+    if(remaining.length)groups.push({key:"other",name:text.other,items:remaining});
+    const availableCollections=collections.map(c=>({...c,items:rows.filter(r=>collectionKey(r)===c.key)})).filter(c=>c.items.length);
+    // Keep an unknown future source collection visible rather than silently losing its designs.
+    for(const key of new Set(rows.map(collectionKey))){
+      if(!collections.some(c=>c.key===key))availableCollections.push({key,name:collectionName(key),items:rows.filter(r=>collectionKey(r)===key)});
     }
-    for(const row of rows)if(!used.has(row.id))groups.push({title:row.title,items:[row]});
-    let opener;
+    if(!availableCollections.some(c=>c.key===state.collection))state.collection=availableCollections[0]?.key;
+    const intro=el("div");intro.className="katalog-einstieg";
+    const title=el("h1",l("heading"));
+    const byline=el("p",l("byline"));byline.className="katalog-byline";
+    const notice=el("p",l("availability"));notice.className="katalog-verfuegbarkeit";
+    intro.append(title,byline,notice);
+    if(language!==0){const note=el("p",l("originals"));note.className="katalog-originale";intro.append(note)}
+    const filter=el("section");filter.className="katalog-filter";
+    const filterTitle=el("h2",l("category"));filterTitle.id="katalog-kategorien-titel";
+    const chooser=el("div");chooser.className="katalog-kategorien";
+    chooser.setAttribute("role","group");chooser.setAttribute("aria-labelledby",filterTitle.id);
+    const count=el("p");count.className="katalog-anzahl";count.setAttribute("role","status");
+    filter.append(filterTitle,chooser,count);
+    const gallery=el("div");gallery.className="katalog-galerie";
+    const detail=el("dialog");detail.className="katalog-detail";
+    detail.setAttribute("aria-labelledby","katalog-detailname");
+    host.replaceChildren(intro,filter,gallery,detail);
+    let resizeObserver=null,activeRow=null;
+    activeCleanup=()=>{resizeObserver?.disconnect();resizeObserver=null};
+    const collectionButton=(key,name,n)=>{
+      const b=button("",()=>{state.collection=key;render()});
+      b.dataset.collection=key;
+      b.append(el("span",name),el("small",String(n)));
+      return b;
+    };
+    for(const c of availableCollections)chooser.append(collectionButton(c.key,translate(c.name),c.items.length));
+    function findCard(id){return [...gallery.querySelectorAll(".katalog-karte")].find(b=>b.dataset.id===id)}
+    function returnFocus(id){
+      if(!id)return;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!host.isConnected||detail.open)return;
+        const b=findCard(id);
+        if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest",behavior:"auto"})}
+        state.anchorId=null;
+      }));
+    }
     function render(){
-      const visible=groups.filter(g=>!state.category||g.items[0].category===state.category);
-      line.textContent=hint[state.category]?.[language]||"";line.hidden=!line.textContent;
-      const total=visible.reduce((n,g)=>n+g.items.length,0);
-      count.textContent=[1,2].includes(language)?l[4]+" · "+total:total+" "+l[4];
+      const visible=groups.map(g=>({...g,items:g.items.filter(r=>collectionKey(r)===state.collection)})).filter(g=>g.items.length);
+      const n=visible.reduce((a,g)=>a+g.items.length,0);
+      count.textContent=countLabel(n);
+      for(const b of chooser.children)b.setAttribute("aria-pressed",String(b.dataset.collection===state.collection));
       gallery.replaceChildren();
-      for(const group of visible){
-        const row=group.items[0];
-        const b=control("",()=>open(group,b));
-        b.className="katalog-karte";b.dataset.id=row.id;
-        b.setAttribute("aria-haspopup","dialog");
-        const meta=el("span",categoryName(row.category));
-        const countLabel=group.items.length===1?row.id:[1,2].includes(language)?l[4]+" · "+group.items.length:group.items.length+" "+l[4];
-        const label=el("small",countLabel);
-        b.append(picture(row),meta,el("strong",group.title),label);
-        gallery.append(b);
+      for(const g of visible){
+        const section=el("section");section.className="katalog-gruppe";
+        section.dataset.category=g.key;
+        const heading=el("h2",translate(g.name));heading.className="katalog-gruppentitel";
+        const grid=el("div");grid.className="katalog-raster";
+        for(const row of g.items){
+          const card=button("",()=>open(row,card,true));
+          card.className="katalog-karte";card.dataset.id=row.id;
+          card.setAttribute("aria-haspopup","dialog");
+          const name=el("strong",row.title);name.lang="de";
+          const meta=el("div");meta.className="katalog-karte-meta";
+          const action=el("span",l("view"));action.className="katalog-ansicht-label";
+          meta.append(name,el("small",row.id),action);
+          card.append(picture(row),meta);
+          grid.append(card);
+        }
+        section.append(heading,grid);gallery.append(section);
       }
     }
-    function open(group,button){
-      opener=button;
-      const heading=el("h2",group.title);
-      heading.id="katalog-detailname";
-      detail.setAttribute("aria-labelledby",heading.id);
+    function closeViewer(){
+      if(!detail.open)return;
+      const id=activeRow?.id;
+      state.anchorId=id;
+      activeCleanup();
+      detail.close();
+      activeRow=null;
+      if(id&&queryDesign()===id&&history.state?.shopViewer===id){
+        history.back();
+      }else{
+        try{history.replaceState({...history.state,shopViewer:null},"",urlFor(null))}catch{}
+        returnFocus(id);
+      }
+    }
+    detail.addEventListener("cancel",e=>{e.preventDefault();closeViewer()});
+    function open(row,opener,push){
+      if(!host.isConnected)return false;
+      activeCleanup();
+      const wasOpen=detail.open;
+      activeRow=row;state.anchorId=row.id;
+      if(push){
+        try{
+          const nextState={...history.state,shopViewer:row.id};
+          if(wasOpen)history.replaceState(nextState,"",urlFor(row.id));
+          else history.pushState(nextState,"",urlFor(row.id));
+        }catch{}
+      }
       const top=el("div");top.className="katalog-detailkopf";
-      const close=control(l[5],()=>detail.close());top.append(close);
-      const figure=el("figure");
-      const data=el("figcaption");data.setAttribute("aria-live","polite");data.setAttribute("aria-atomic","true");
-      const image=picture(group.items[0]);
-      figure.append(image,data);
-      const variants=el("div");variants.className="katalog-varianten";
-      variants.setAttribute("role","group");variants.setAttribute("aria-label",options[language]);
-      function choose(row){
-        state.id=row.id;
-        image.src="shop/"+row.image;image.alt=row.id+" · "+row.title;
-        const name=el("strong",row.title);name.lang="de";
-        data.replaceChildren(name,el("span",row.id));
-        for(const b of variants.children)b.setAttribute("aria-pressed",String(b.dataset.id===row.id));
+      const names=el("div");names.className="katalog-detailtitel";
+      const heading=el("h2",row.title);heading.id="katalog-detailname";heading.lang="de";
+      names.append(heading,el("small",row.id));
+      const close=button(l("close"),closeViewer);close.className="katalog-schliessen";
+      close.setAttribute("aria-label",l("closeFull"));
+      top.append(names,close);
+      const toolbar=el("div");toolbar.className="katalog-zoomleiste";
+      toolbar.setAttribute("role","group");toolbar.setAttribute("aria-label",l("zoom"));
+      const minus=button("−",()=>change(-1));minus.dataset.zoom="out";minus.setAttribute("aria-label",l("minus"));
+      const plus=button("+",()=>change(1));plus.dataset.zoom="in";plus.setAttribute("aria-label",l("plus"));
+      const zoomValue=el("span","100%");zoomValue.className="katalog-zoomwert";
+      zoomValue.setAttribute("aria-live","polite");zoomValue.setAttribute("aria-atomic","true");
+      const reset=button(l("reset"),()=>change(0,true));reset.dataset.zoom="reset";reset.setAttribute("aria-label",l("reset"));
+      toolbar.append(minus,zoomValue,plus,reset);
+      const viewport=el("div");viewport.className="katalog-bildfenster";viewport.tabIndex=0;
+      viewport.setAttribute("role","region");viewport.setAttribute("aria-label",l("window"));
+      const stage=el("div");stage.className="katalog-bildbuehne";
+      const img=picture(row,false);img.className="katalog-view-image";
+      stage.append(img);viewport.append(stage);
+      detail.replaceChildren(top,toolbar,viewport);
+      const steps=[1,1.5,2,3,4];let index=0;
+      function sizeImage(preserve){
+        if(!detail.open||!viewport.clientWidth||!viewport.clientHeight)return;
+        const x=(viewport.scrollLeft+viewport.clientWidth/2)/Math.max(viewport.scrollWidth,1);
+        const y=(viewport.scrollTop+viewport.clientHeight/2)/Math.max(viewport.scrollHeight,1);
+        const iw=img.naturalWidth||1,ih=img.naturalHeight||1;
+        const fit=Math.min(viewport.clientWidth/iw,viewport.clientHeight/ih);
+        const w=Math.max(1,Math.floor(iw*fit*steps[index]));
+        const h=Math.max(1,Math.floor(ih*fit*steps[index]));
+        img.style.width=w+"px";img.style.height=h+"px";
+        stage.style.width=Math.max(w,viewport.clientWidth)+"px";
+        stage.style.height=Math.max(h,viewport.clientHeight)+"px";
+        viewport.scrollLeft=preserve?Math.max(0,x*viewport.scrollWidth-viewport.clientWidth/2):Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2);
+        viewport.scrollTop=preserve?Math.max(0,y*viewport.scrollHeight-viewport.clientHeight/2):Math.max(0,(viewport.scrollHeight-viewport.clientHeight)/2);
       }
-      for(const row of group.items){
-        const b=control("",()=>choose(row));b.dataset.id=row.id;
-        b.append(picture(row));b.title=row.id+" · "+row.title;
-        variants.append(b);
+      function change(delta,toReset=false){
+        const next=toReset?0:Math.min(steps.length-1,Math.max(0,index+delta));
+        if(next===index)return;
+        index=next;sizeImage(!toReset);syncZoom();
       }
-      detail.replaceChildren(top,heading,figure);
-      if(group.items.length>1)detail.append(variants);
-      choose(group.items[0]);
-      detail.showModal();
-      close.focus({preventScroll:true});detail.scrollTop=0;
+      function syncZoom(){
+        zoomValue.textContent=Math.round(steps[index]*100)+"%";
+        minus.disabled=index===0;plus.disabled=index===steps.length-1;reset.disabled=index===0;
+      }
+      detail.onkeydown=e=>{
+        if(e.ctrlKey||e.altKey||e.metaKey)return;
+        if(e.key==="+"||e.key==="="){e.preventDefault();change(1)}
+        else if(e.key==="-"){e.preventDefault();change(-1)}
+        else if(e.key==="0"){e.preventDefault();change(0,true)}
+      };
+      viewport.addEventListener("wheel",e=>{
+        if(!e.ctrlKey)return;e.preventDefault();change(e.deltaY<0?1:-1)
+      },{passive:false});
+      img.addEventListener("load",()=>sizeImage(false),{once:true});
+      if(!wasOpen)detail.showModal();
+      syncZoom();sizeImage(false);
+      if(window.ResizeObserver){resizeObserver=new ResizeObserver(()=>sizeImage(true));resizeObserver.observe(viewport)}
+      close.focus({preventScroll:true});
+      return true;
     }
-    detail.addEventListener("close",()=>{
-      state.id=null;
-      opener?.focus({preventScroll:true});
-      opener?.scrollIntoView({block:"nearest",behavior:"instant"});
-    });
-    select.onchange=()=>{state.category=select.value;state.id=null;render()};
+    function openById(id,push){
+      if(!host.isConnected||!byId.has(id))return false;
+      const row=byId.get(id),key=collectionKey(row);
+      if(state.collection!==key){state.collection=key;render()}
+      const b=findCard(id);
+      return open(row,b,push);
+    }
+    window.oeffneKatalogEntwurf=id=>openById(String(id),true);
     render();
+    const requested=queryDesign();
+    if(requested&&byId.has(requested)){
+      openById(requested,false);
+      // A direct link is a one-time input. Only an internal viewer history entry
+      // retains its query until Back/Close so the viewer can be restored by Forward.
+      if(history.state?.shopViewer!==requested){
+        try{history.replaceState({...history.state,shopViewer:null},"",urlFor(null))}catch{}
+      }
+    }
+    else if(state.anchorId)returnFocus(state.anchorId);
   };
 })();
