@@ -18,6 +18,7 @@ function readingLyrics(source){
  }
  flush();return out;
 }
+const bookletUrl=url=>String(url).startsWith('art/zwischenraum/booklets/')?url+'?v=2912i':url;
 const hash=k=>'#zwischenraum'+k.slice('welt1'.length);
 const key=()=>location.hash.replace(/^#zwischenraum/,'welt1');
 const rooms='welt1/inhaltsraeume', cycle=rooms+'/5/zyklus1', help='welt1/hilfe', easy=help+'/einfach';
@@ -136,10 +137,10 @@ window.renderZwischenraum=(root,l)=>{
  if(n.kind==='empty')h+='<p class="w1-develop">'+esc(T(l,22))+'</p>';
  if(n.kind==='audio'){
    h+='<p class="w1-meta">'+esc(T(l,19))+'</p><audio controls controlslist="nodownload" preload="none" aria-label="'+esc(n.title)+'" src="'+esc(n.file)+'"></audio>';
-   h+='<div class="w1-actions">'+scLink(scArtist+scTracks[n.n-1]+'?in=phosbortae-official/sets/die-bleibenden',l)+'<a class="w1-secondary" href="'+esc(n.booklet)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a></div>';
+   h+='<div class="w1-actions">'+scLink(scArtist+scTracks[n.n-1]+'?in=phosbortae-official/sets/die-bleibenden',l)+'<a class="w1-secondary" href="'+esc(bookletUrl(n.booklet))+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a></div>';
    h+='<details class="w1-lyrics"><summary>'+esc(T(l,16))+'</summary><div lang="de" class="w1-songtext">'+readingLyrics(n.lyrics)+'</div></details>';
  }
- if(n.kind==='guide'||n.kind==='booklet')h+='<a class="w1-primary" href="'+esc(n.file)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a><p class="w1-meta">'+esc(T(l,19))+' · '+esc(T(l,32))+'</p>';
+ if(n.kind==='guide'||n.kind==='booklet')h+='<a class="w1-primary" href="'+esc(bookletUrl(n.file))+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a><p class="w1-meta">'+esc(T(l,19))+' · '+esc(T(l,32))+'</p>';
  if(n.kind==='help')h+='<p>'+esc(T(l,25))+'</p><dl class="w1-contacts"><dt>'+esc(T(l,26))+'</dt><dd><a href="tel:112">112</a></dd><dt>'+esc(T(l,27))+'</dt><dd><a href="tel:116123">116 123</a> · <a href="tel:08001110111">0800 111 0 111</a> · <a href="tel:08001110222">0800 111 0 222</a></dd><dd><a href="https://www.telefonseelsorge.de/" target="_blank" rel="noopener noreferrer">TelefonSeelsorge</a></dd><dt>'+esc(T(l,28))+'</dt><dd><a href="tel:116117">116 117</a></dd><dt>'+esc(T(l,29))+'</dt><dd><a href="https://gesund.bund.de/wege-im-gesundheitswesen/erwachsenenleben/notfaelle/psychische-krisen" target="_blank" rel="noopener noreferrer">gesund.bund.de</a></dd></dl>';
  if(n.kind==='easy')h+='<p>'+esc(T(l,30))+'</p><div class="w1-actions"><a href="tel:112">112</a><a href="tel:116123">116 123</a></div><p class="w1-meta">'+esc(T(l,31))+'</p>';
  if(n.children){
