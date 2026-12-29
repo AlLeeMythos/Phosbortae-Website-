@@ -1,0 +1,89 @@
+/* PHOSBORTAE Startseite: offizielle Gestaltung, drei großzügige Kapitel. */
+main[data-page="start"] > .auftakt{
+  display:block;
+  min-height:0;
+}
+main[data-page="start"] > .auftakt > .intro,
+main[data-page="start"] > .auftakt > .gate,
+main[data-page="start"] > .atlas{
+  min-height:calc(100vh - var(--kopfhoehe,var(--header-gap)));
+  min-height:calc(100svh - var(--kopfhoehe,var(--header-gap)));
+  min-inline-size:0;
+  scroll-margin-top:var(--kopfhoehe,var(--header-gap));
+}
+main[data-page="start"] > .auftakt > .intro{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(2rem,7svh,5rem) 4%;
+}
+main[data-page="start"] > .auftakt > .intro h1,
+main[data-page="start"] > .auftakt > .intro .intro-marke{
+  max-width:100%;
+}
+main[data-page="start"] > .auftakt > .intro h1 .mini{
+  width:min(84vw,1230px);
+  max-width:100%;
+}
+main[data-page="start"] > .auftakt > .intro .motto{
+  max-width:30ch;
+  margin:.85em auto 0;
+}
+main[data-page="start"] > .auftakt > .gate{
+  justify-content:center;
+}
+main[data-page="start"] > .atlas{
+  width:97%;
+  align-items:start;
+  align-content:center;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  padding-block:clamp(2rem,7svh,5rem);
+}
+main[data-page="start"] > .atlas .planet{min-width:0}
+main[data-page="start"] > .atlas .values{max-width:100%;overflow-wrap:anywhere}
+
+/* Wappen bleibt, der grosse Schriftzug steht nur einmal im ersten Kapitel. */
+body:has(main[data-page="start"]) header .logo .mini{display:none}
+body:has(main[data-page="start"]) header .logo{
+  min-width:44px;
+  min-height:44px;
+  justify-content:center;
+}
+header .pb-language-globe,
+header .pb-search-trigger,
+header .pb-access>summary::after{color:var(--silver)}
+header :is(.pb-language-globe,.pb-search-trigger):hover{color:var(--gold)}
+
+/* Sanftes Andocken nur auf großen Bildschirmen; kein erzwungenes Springen. */
+@media(min-width:911px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+  html:not(.pb-large):has(main[data-page="start"]){scroll-snap-type:y proximity;scroll-padding-top:0}
+  html:not(.pb-large) main[data-page="start"] > .auftakt > :is(.intro,.gate),
+  html:not(.pb-large) main[data-page="start"] > .atlas{scroll-snap-align:start}
+}
+@media(max-width:910px),(max-aspect-ratio:4/5){
+  main[data-page="start"] > .atlas{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-content:center;
+    padding-block:clamp(1.5rem,4svh,3rem);
+  }
+  main[data-page="start"] > .auftakt > .intro h1 .mini{width:min(90vw,100%)}
+}
+@media(max-width:690px),(max-aspect-ratio:4/5){
+  main[data-page="start"] > .auftakt > .gate{
+    justify-content:flex-end;
+    padding:clamp(8rem,48svh,30rem) 4% clamp(1.5rem,5svh,4rem);
+  }
+}
+/* Die Textvergrößerung darf den Inhalt nicht in feste Bildschirmraster zwingen. */
+html.pb-large main[data-page="start"] > .auftakt > .intro,
+html.pb-large main[data-page="start"] > .auftakt > .gate,
+html.pb-large main[data-page="start"] > .atlas{min-height:0}
+html.pb-large main[data-page="start"] > .auftakt > .gate{
+  padding-block:clamp(2rem,8svh,6rem);
+}
+/* At 320px, keep crest and three controls on the same row (44px targets remain). */
+@media(max-width:359px){
+  body:has(main[data-page="start"]) header .tools{gap:4px}
+}
+header .pb-access>summary::after{border-color:var(--silver)}

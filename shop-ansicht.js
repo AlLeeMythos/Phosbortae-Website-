@@ -3,11 +3,10 @@
   // Collection-first navigation over the existing catalogue. IDs, imagery, original titles
   // and draft availability stay intact; the catalogue's internal collection metadata is untouched.
   const text = {
-    heading:["Kollektion","Коллекция","Колекція","Collection","Colección"],
-    byline:["Entwürfe von Jean-Paul","Эскизы Жан-Поля","Ескізи Жана-Поля","Designs by Jean-Paul","Diseños de Jean-Paul"],
-    availability:["Kollektion - derzeit keine Bestellungen","Коллекция — сейчас заказы не принимаются","Колекція — наразі замовлення не приймаються","Collection - currently not accepting orders","Colección - por ahora no se aceptan pedidos"],
+    heading:["Kollektionen","Коллекция","Колекція","Collection","Colección"],
+    availability:["Derzeit keine Bestellungen","Коллекция — сейчас заказы не принимаются","Колекція — наразі замовлення не приймаються","Collection - currently not accepting orders","Colección - por ahora no se aceptan pedidos"],
+    back:["Alle Kollektionen","Все коллекции","Усі колекції","All collections","Todas las colecciones"],
     category:["Kollektion wählen","Выберите коллекцию","Оберіть колекцію","Choose a collection","Elegir colección"],
-    originals:["Originaltitel aus dem deutschen Katalog","Оригинальные названия из немецкого каталога","Оригінальні назви з німецького каталогу","Original titles from the German catalogue","Títulos originales del catálogo alemán"],
     view:["Groß ansehen","Открыть крупно","Відкрити збільшено","View larger","Ver en grande"],
     close:["Schließen","Закрыть","Закрити","Close","Cerrar"],
     closeFull:["Bildansicht schließen","Закрыть просмотр изображения","Закрити перегляд зображення","Close image view","Cerrar la vista de imagen"],
@@ -39,7 +38,8 @@
   ];
   const collectionKey=row=>["T-SHIRTS","HOODIES"].includes(row.category)?"WORTATELIER":row.category;
   const collectionName=key=>collections.find(c=>c.key===key)?.name||Array(5).fill(key);
-  const state={collection:"PHOS STREETWEAR",anchorId:null};
+  const state={collection:null,anchorId:null};
+  const covers={"PHOS STREETWEAR":"PB-01","BOGENSAUM":"PB-08","INNENLICHT":"PB-24","WORTATELIER":"JP-002","MARKENKOLLEKTION":"PB-35"};
   const displayRow=row=>row.id==="JP-002"?{...row,title:"Meine To-do-Liste"}:row;
   const searchCategory=id=>categories.find(g=>g.ids.includes(id))?.name||text.other;
   window.PHOSBORTAE_KATALOG_SEARCH=window.PHOSBORTAE_KATALOG.map(displayRow).map(row=>({id:row.id,title:row.title,category:searchCategory(row.id),collectionKey:collectionKey(row),collection:collectionName(collectionKey(row))}));
@@ -48,7 +48,7 @@
   const button=(label,action)=>{const b=el("button",label);b.type="button";b.addEventListener("click",action);return b};
   function picture(row,decorative=true){
     const img=el("img");
-    img.alt=decorative?"":row.id+" – "+row.title;
+    img.alt=decorative?"":row.title;
     img.src="shop/"+row.image;
     if(decorative){img.loading="lazy";img.decoding="async"}
     return img;
@@ -64,9 +64,6 @@
     activeCleanup?.();
     const l=key=>text[key][language]||text[key][0];
     const translate=a=>a[language]||a[0];
-    const countLabel=n=>[
-      n+" Entwürfe","Эскизы: "+n,"Ескізи: "+n,n+" designs",n+" diseños"
-    ][language]||n+" Entwürfe";
     const rows=window.PHOSBORTAE_KATALOG.map(displayRow);
     const byId=new Map(rows.map(row=>[row.id,row]));
     const used=new Set();
@@ -82,32 +79,37 @@
     for(const key of new Set(rows.map(collectionKey))){
       if(!collections.some(c=>c.key===key))availableCollections.push({key,name:collectionName(key),items:rows.filter(r=>collectionKey(r)===key)});
     }
-    if(!availableCollections.some(c=>c.key===state.collection))state.collection=availableCollections[0]?.key;
+    if(state.collection&&!availableCollections.some(c=>c.key===state.collection))state.collection=null;
     const intro=el("div");intro.className="katalog-einstieg";
     const title=el("h1",l("heading"));
-    const byline=el("p",l("byline"));byline.className="katalog-byline";
     const notice=el("p",l("availability"));notice.className="katalog-verfuegbarkeit";
-    intro.append(title,byline,notice);
-    if(language!==0){const note=el("p",l("originals"));note.className="katalog-originale";intro.append(note)}
+    intro.append(title,notice);
     const filter=el("section");filter.className="katalog-filter";
     const filterTitle=el("h2",l("category"));filterTitle.id="katalog-kategorien-titel";
     const chooser=el("div");chooser.className="katalog-kategorien";
     chooser.setAttribute("role","group");chooser.setAttribute("aria-labelledby",filterTitle.id);
-    const count=el("p");count.className="katalog-anzahl";count.setAttribute("role","status");
-    filter.append(filterTitle,chooser,count);
+    filter.append(filterTitle,chooser);
+    const collectionTop=el("div");collectionTop.className="katalog-kollektionkopf";
+    const back=button("←  "+l("back"),()=>{const key=state.collection;state.collection=null;render();chooser.querySelector(`[data-collection="${key}"]`)?.focus({preventScroll:true});host.scrollIntoView({block:"start"})});back.className="katalog-zurueck";
+    const current=el("h2");current.className="katalog-kollektionsname";current.tabIndex=-1;
+    collectionTop.append(back,current);
     const gallery=el("div");gallery.className="katalog-galerie";
     const detail=el("dialog");detail.className="katalog-detail";
     detail.setAttribute("aria-labelledby","katalog-detailname");
-    host.replaceChildren(intro,filter,gallery,detail);
+    host.replaceChildren(intro,filter,collectionTop,gallery,detail);
     let resizeObserver=null,activeRow=null;
     activeCleanup=()=>{resizeObserver?.disconnect();resizeObserver=null};
-    const collectionButton=(key,name,n)=>{
-      const b=button("",()=>{state.collection=key;render()});
-      b.dataset.collection=key;
-      b.append(el("span",name),el("small",String(n)));
-      return b;
+    const collectionButton=c=>{
+      const b=button("",()=>{state.collection=c.key;render();current.focus({preventScroll:true});current.scrollIntoView({block:"start"})});
+      b.dataset.collection=c.key;
+      const row=c.items.find(r=>r.id===covers[c.key])||c.items[0];
+      const img=picture(row);img.loading="eager";
+      const label=el("span",translate(c.name));
+      const arrow=el("span","→");arrow.setAttribute("aria-hidden","true");arrow.className="katalog-kollektionpfeil";
+      const cap=el("div");cap.className="katalog-kollektionlabel";cap.append(label,arrow);
+      b.append(img,cap);return b;
     };
-    for(const c of availableCollections)chooser.append(collectionButton(c.key,translate(c.name),c.items.length));
+    for(const c of availableCollections)chooser.append(collectionButton(c));
     function findCard(id){return [...gallery.querySelectorAll(".katalog-karte")].find(b=>b.dataset.id===id)}
     function returnFocus(id){
       if(!id)return;
@@ -120,8 +122,10 @@
     }
     function render(){
       const visible=groups.map(g=>({...g,items:g.items.filter(r=>collectionKey(r)===state.collection)})).filter(g=>g.items.length);
-      const n=visible.reduce((a,g)=>a+g.items.length,0);
-      count.textContent=countLabel(n);
+      filter.hidden=!!state.collection;
+      collectionTop.hidden=!state.collection;
+      gallery.hidden=!state.collection;
+      current.textContent=state.collection?translate(collectionName(state.collection)):"";
       for(const b of chooser.children)b.setAttribute("aria-pressed",String(b.dataset.collection===state.collection));
       gallery.replaceChildren();
       for(const g of visible){
@@ -136,7 +140,7 @@
           const name=el("strong",row.title);name.lang="de";
           const meta=el("div");meta.className="katalog-karte-meta";
           const action=el("span",l("view"));action.className="katalog-ansicht-label";
-          meta.append(name,el("small",row.id),action);
+          meta.append(name,action);
           card.append(picture(row),meta);
           grid.append(card);
         }
@@ -173,7 +177,7 @@
       const top=el("div");top.className="katalog-detailkopf";
       const names=el("div");names.className="katalog-detailtitel";
       const heading=el("h2",row.title);heading.id="katalog-detailname";heading.lang="de";
-      names.append(heading,el("small",row.id));
+      names.append(heading);
       const close=button(l("close"),closeViewer);close.className="katalog-schliessen";
       close.setAttribute("aria-label",l("closeFull"));
       top.append(names,close);

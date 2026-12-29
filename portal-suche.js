@@ -6,6 +6,9 @@ const labels={
  zwischenraum:['Welt 1 – Zwischenraum','Мир 1 – Между мирами','Світ 1 – Між світами','World 1 – In Between','Mundo 1 – Entre mundos'],
  frieden:['Welt 2 – Friedensbrücke','Мир 2 – Мост мира','Світ 2 – Міст миру','World 2 – Bridge of Peace','Mundo 2 – Puente de paz'],
  resonanz:['Welt 3 – Klangraum','Мир 3 – Звуковое пространство','Світ 3 – Звуковий простір','World 3 – Sound Space','Mundo 3 – Espacio sonoro'],
+ impressum:['Impressum','Правовая информация','Правова інформація','Legal notice','Aviso legal'],
+ datenschutz:['Datenschutz','Конфиденциальность','Конфіденційність','Privacy','Privacidad'],
+ kontakt:['Kontakt','Контакт','Контакт','Contact','Contacto'],
  ueber:['Projekt','Проект','Проєкт','Project','Proyecto'],
  bibliothek:['Bibliothek','Библиотека','Бібліотека','Library','Biblioteca'],
  orakel:['Orakel','Оракул','Оракул','Oracle','Oráculo'],
@@ -35,7 +38,7 @@ function buildIndex(lang='de',skySongs=[]){
     const context=text(kind)||kind;
     entries.push({title,href,context,terms:normalize([title,context,flatten(keywords)].join(' ')),...extra});
   };
-  Object.keys(labels).filter(k=>['start','zwischenraum','frieden','resonanz','ueber','bibliothek','orakel','mitmachen','shop','hilfe'].includes(k))
+  Object.keys(labels).filter(k=>['start','zwischenraum','frieden','resonanz','ueber','bibliothek','orakel','mitmachen','shop','hilfe','impressum','datenschutz','kontakt'].includes(k))
   .forEach(k=>add(text(k),'#'+k,k,[labels[k],k==='mitmachen'?'info@phosbortae.com E-Mail Mail Kontakt Contact':k==='bibliothek'?'Download Bücher PDF':k==='shop'?'Katalog Kleidung Produkte Collection':[]]));
   const w1=window.zwischenraumDaten||{}, loc=window.zwischenraumLocales||{};
   const rootEntry=entries.find(x=>x.href==='#zwischenraum');
@@ -152,6 +155,7 @@ window.renderPortalSuche=(tools,id,lang,skySongs=[])=>{
         e.preventDefault();e.stopPropagation();going=true;dialog.close();
         const move=()=>requestAnimationFrame(()=>focusItem(result));
         if(location.hash===result.href)move();
+        else if(window.navigatePortal?.(result.href,trigger))move();
         else {window.addEventListener('hashchange',move,{once:true});location.hash=result.href;}
       });
       li.append(a);list.append(li);

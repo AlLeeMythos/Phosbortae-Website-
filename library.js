@@ -1,6 +1,7 @@
 window.library=[
   {
     "world": "ueber",
+    "key": "band-0",
     "title": [
       "Band 0 – Der Ursprung · Originalbeitrag",
       "Том 0 – Истоки · Авторский текст",
@@ -8,7 +9,7 @@ window.library=[
       "Volume 0 – The Origin · Original text",
       "Volumen 0 – El origen · Texto original"
     ],
-    "color": "downloads/band-0.pdf",
+    "color": "downloads/band-0.pdf?v=2912k",
     "print": "downloads/band-0-druck.pdf"
   },
   {

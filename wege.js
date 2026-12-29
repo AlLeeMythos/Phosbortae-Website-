@@ -15,7 +15,7 @@ function keepLanguage(){
 }
 let stop=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const t=a=>a[langs.indexOf(lang)],tr=(...a)=>t(a),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const names={shop:['Shop','Магазин','Крамниця','Shop','Tienda'],start:['Universum','Вселенная','Всесвіт','Universe','Universo'],zwischenraum:['Zwischenraum','Между мирами','Між світами','In Between','Entre mundos'],frieden:['Friedensbrücke','Мост мира','Міст миру','Bridge of Peace','Puente de paz'],resonanz:['Klangraum','Пространство звука','Простір звуку','Sound Space','Espacio sonoro'],ueber:['Projekt','Проект','Проєкт','Project','Proyecto'],mitmachen:['Mitmachen','Участвовать','Долучитися','Get involved','Participa'],bibliothek:['Bibliothek','Библиотека','Бібліотека','Library','Biblioteca'],orakel:['Orakel','Оракул','Оракул','Oracle','Oráculo'],hilfe:['Hilfe','Помощь','Допомога','Help','Ayuda']};
+const names={impressum:["Impressum","Правовая информация","Правова інформація","Legal notice","Aviso legal"],datenschutz:["Datenschutz","Конфиденциальность","Конфіденційність","Privacy","Privacidad"],kontakt:["Kontakt","Контакт","Контакт","Contact","Contacto"],shop:['Shop','Магазин','Крамниця','Shop','Tienda'],start:['Universum','Вселенная','Всесвіт','Universe','Universo'],zwischenraum:['Zwischenraum','Между мирами','Між світами','In Between','Entre mundos'],frieden:['Friedensbrücke','Мост мира','Міст миру','Bridge of Peace','Puente de paz'],resonanz:['Klangraum','Пространство звука','Простір звуку','Sound Space','Espacio sonoro'],ueber:['Projekt','Проект','Проєкт','Project','Proyecto'],mitmachen:['Mitmachen','Участвовать','Долучитися','Get involved','Participa'],bibliothek:['Bibliothek','Библиотека','Бібліотека','Library','Biblioteca'],orakel:['Orakel','Оракул','Оракул','Oracle','Oráculo'],hilfe:['Hilfe','Помощь','Допомога','Help','Ayuda']};
 const ids=['zwischenraum','frieden','resonanz'],captions=[['Eine Welt für ungehörte Sätze','Мир для неуслышанных слов','Світ для непочутих слів','A world for words that go unheard','Un mundo para las palabras que nadie escucha'],['Frieden fördern. Frieden gestalten.','Поддерживать мир. Создавать мир.','Підтримувати мир. Творити мир.','Foster peace. Shape peace.','Fomentar la paz. Construir la paz.']];
 const number=n=>tr('Welt ','Мир ','Світ ','World ','Mundo ')+(n+1);
 const label=id=>(ids.includes(id)?number(ids.indexOf(id))+' – ':'')+t(names[id]);
@@ -52,7 +52,12 @@ document.addEventListener('click',async e=>{
  }
 });
 function article(a,j,id){
- let title=esc(t(a.title)),body=t(a.body),content=(body?'<p>'+esc(body)+'</p>':'')+(a.links||[]).map(ext).join(' ')+(a.impuls?'<p class="impuls">'+esc(t(a.impuls))+'</p>':'')+(title==='ONE SKY'?sky():'');
+ let title=esc(t(a.title)),body=t(a.body),bodyHtml=esc(body);
+ if(id==='ueber'&&a.title[0]==='Wie PHOSBORTAE entstand'){
+  const mention=tr('Band 0','том 0','том 0','Volume 0','El volumen 0');
+  bodyHtml=bodyHtml.replace(mention,'<a class="portal-inline-link" href="#bibliothek/band-0">'+mention+'</a>');
+ }
+ let content=(body?'<p>'+bodyHtml+'</p>':'')+(a.links||[]).map(ext).join(' ')+(a.impuls?'<p class="impuls">'+esc(t(a.impuls))+'</p>':'')+(title==='ONE SKY'?sky():'');
  if(j===0&&id==='zwischenraum'){title=t(captions[0]);if(!body.includes(tr('Würde','Достоинство','Гідність','Dignity','Dignidad')))content='<p class="values">'+tr('Würde · Wahrhaftigkeit · Unterstützung · Selbstbestimmung','Достоинство · Искренность · Поддержка · Самоопределение','Гідність · Щирість · Підтримка · Самовизначення','Dignity · Truthfulness · Support · Self-determination','Dignidad · Sinceridad · Apoyo · Autodeterminación')+'</p>'+content}
  if(j===4&&id==='zwischenraum')content+=nav('hilfe');
  const book=window.library.find(item=>item.key&&item.world===id&&item.area===a.title[0]);
@@ -73,9 +78,9 @@ const home=()=>{
  return '<div class="auftakt">'+intro+orakel+'</div><div class="atlas">'+tiles+'</div>';
 };
 function returnBar(id){
- const from=history.state?.portalFrom;
- const target=from&&Object.hasOwn(names,from)&&from!==id?from:'start';
- return '<div class="return"><a data-zurueck href="#'+target+'">← '+label(target)+'</a></div>';
+ const back=tr('Zurück','Назад','Назад','Back','Volver');
+ const home=tr('Startseite','Главная','Головна','Home','Inicio');
+ return '<div class="return"><a data-zurueck href="#start">← '+back+'</a><a data-startseite href="#start">'+home+'</a></div>';
 }
 function render(){
  const id=route(),i=ids.indexOf(id),li=langs.indexOf(lang);
@@ -83,7 +88,7 @@ function render(){
  $('audio')?.pause();main.dataset.page=id;document.documentElement.lang=lang;document.title=label(id)+' · PHOSBORTAE';
  $('#skip').textContent=tr('Zum Inhalt','К содержанию','До змісту','Skip to content','Ir al contenido');
  const brand=(cls,img)=>id==='start'?'<span class="'+cls+'">'+img+'</span>':markenlink('start',cls,img);
- $('header').innerHTML=brand('logo',markenbild)+'<nav>'+(id==='zwischenraum'?['ueber','bibliothek']:['ueber','bibliothek','orakel','mitmachen','shop']).map(nav).join('')+'</nav><div class="tools"><div class="pb-language"><span aria-hidden="true">&#127760; DE · РУ · УК · EN · ES</span><select id="portal-language" aria-label="'+tr('Sprache','Язык','Мова','Language','Idioma')+'">'+langs.map((l,n)=>'<option value="'+l+'" lang="'+l+'" '+(lang===l?'selected':'')+'>'+['Deutsch','Русский','Українська','English','Español'][n]+'</option>').join('')+'</select></div><button class="motion" type="button"></button></div>';
+ $('header').innerHTML=markenlink('start','logo',markenbild)+'<nav>'+(id==='zwischenraum'?['ueber','bibliothek']:['ueber','bibliothek','orakel','mitmachen','shop']).map(nav).join('')+'</nav><div class="tools"><div class="pb-language"><span aria-hidden="true">&#127760; DE · РУ · УК · EN · ES</span><select id="portal-language" aria-label="'+tr('Sprache','Язык','Мова','Language','Idioma')+'">'+langs.map((l,n)=>'<option value="'+l+'" lang="'+l+'" '+(lang===l?'selected':'')+'>'+['Deutsch','Русский','Українська','English','Español'][n]+'</option>').join('')+'</select></div><button class="motion" type="button"></button></div>';
  if(window.renderBarrierefreiheit)window.renderBarrierefreiheit(document.querySelector('header .tools'),id,lang);
  if(window.renderPortalSuche)window.renderPortalSuche(document.querySelector('header .tools'),id,lang,songs);
  const motion=()=>{
@@ -97,7 +102,7 @@ function render(){
   lang=e.target.value;keepLanguage();
   render();reopen(open);$('header select').focus({preventScroll:true});scrollTo({top:y,behavior:'instant'});
  };
- $('footer').innerHTML='<div>'+tr('Für mehr Menschlichkeit.<br>Für die Menschheit.','За человечность.<br>Для человечества.','За людяність.<br>Для людства.','For more humanity.<br>For humankind.','Por más humanidad.<br>Por la humanidad.')+brand('footer-marke',wortmarke)+'<small>'+motto()+'</small></div><nav>'+(id==='start'?'':nav('start'))+(id==='hilfe'?'':nav('hilfe'))+'</nav>';
+ $('footer').innerHTML='<div>'+tr('Für mehr Menschlichkeit.<br>Für die Menschheit.','За человечность.<br>Для человечества.','За людяність.<br>Для людства.','For more humanity.<br>For humankind.','Por más humanidad.<br>Por la humanidad.')+brand('footer-marke',wortmarke)+'<small>'+motto()+'</small></div><nav>'+(id==='start'?'':nav('start'))+(id==='hilfe'?'':nav('hilfe'))+nav('kontakt')+nav('impressum')+nav('datenschutz')+'</nav>';
  $('header nav').setAttribute('aria-label',tr('Hauptnavigation','Основная навигация','Основна навігація','Main navigation','Navegación principal'));
  $('footer nav').setAttribute('aria-label',tr('Fußnavigation','Навигация внизу страницы','Навігація внизу сторінки','Footer navigation','Navegación al pie'));
  if(id==='start'){main.innerHTML=home();messeKopf();return}
@@ -106,7 +111,7 @@ function render(){
   window.zeigeKatalog(document.getElementById('katalog'),li);
   return;
  }
- const content=id==='zwischenraum'?'<div id="welt1-inhalt"></div>':id==='bibliothek'?'<h2>'+tr('Downloads','Скачать','Завантаження','Downloads','Descargas')+'</h2>'+renderLibrary(li):id==='orakel'?renderOracle(li):id==='mitmachen'?join():(worlds[id]||[]).map((a,j)=>article(a,j,id)).join('');
+ const content=['impressum','datenschutz','kontakt'].includes(id)?window.renderPortalLegal(id,li):id==='zwischenraum'?'<div id="welt1-inhalt"></div>':id==='bibliothek'?'<h2>'+tr('Downloads','Скачать','Завантаження','Downloads','Descargas')+'</h2>'+renderLibrary(li):id==='orakel'?renderOracle(li):id==='mitmachen'?join():(worlds[id]||[]).map((a,j)=>article(a,j,id)).join('');
  const sideImage=i>=0?orb(i):id==='ueber'?wortmarke:'<img alt="" src="art/'+(id==='orakel'?'orakel':'Wappen')+'.png">';
  main.innerHTML=returnBar(id)+'<div class="layout '+(id==='mitmachen'?'mitmachen-block':'')+'"><div class="side">'+sideImage+'<h1>'+(i<0?label(id):'<span class="welt-titel"><strong>'+number(i)+'</strong> <span class="worldname">'+t(names[id])+'</span></span>')+'</h1>'+(id==='zwischenraum'?nav('hilfe'):'')+'</div><div class="read">'+content+'</div></div>';
 
@@ -159,6 +164,17 @@ function showRoute(){
   focusStart();
  }
 }
+function navigatePortal(href,anchor){
+ const id=worldRoute(href)?'zwischenraum':bookFor(href)?'bibliothek':href.slice(1);
+ if(!Object.hasOwn(names,id))return false;
+ if(href===location.hash||(href==='#start'&&!location.hash)){focusStart();return true}
+ const fromHash=location.hash||'#start';
+ remember(anchor);
+ try{history.pushState({portalRoute:id,portalFrom:route(),portalPreviousHash:fromHash},'',href);showRoute()}
+ catch{location.hash=href}
+ return true;
+}
+window.navigatePortal=navigatePortal;
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]');
  if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
@@ -167,11 +183,11 @@ document.addEventListener('click',e=>{
  const id=worldRoute(href)?'zwischenraum':bookFor(href)?'bibliothek':href.slice(1);
  if(!Object.hasOwn(names,id))return;
  e.preventDefault();
- if(id===route()&&(worldRoute(href)?href===location.hash:(!bookFor(location.hash)||href===location.hash))){focusStart();return}
- if(a.hasAttribute('data-zurueck')&&history.state?.portalFrom===id){history.back();return}
- remember(a);
- try{history.pushState({portalRoute:id,portalFrom:route()},'',href);showRoute()}
- catch{location.hash=worldRoute(href)?href.slice(1):id}
+ if(a.hasAttribute('data-zurueck')){
+  if(history.state?.portalPreviousHash||history.state?.portalFrom){history.back();return}
+  navigatePortal('#start',a);return
+ }
+ navigatePortal(href,a);
 });
 window.addEventListener('popstate',showRoute);
 window.addEventListener('hashchange',()=>{if(location.hash!==lastHash)showRoute()});
