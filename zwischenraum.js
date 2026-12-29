@@ -1,63 +1,141 @@
 (()=>{
-const data=window.zwischenraumDaten;
+const data=window.zwischenraumDaten, locales=window.zwischenraumLocales;
+const de=["Barrierefreiheit","Große Schrift","Hoher Kontrast","Seite vorlesen","Vorlesen stoppen","Vorlesen ist auf diesem Gerät in dieser Sprache nicht verfügbar.","Vorlesen beendet.","Die Seite wird vorgelesen.","Zurück zu","Hilfe finden","Einfach erklärt","Achtsam betreten","Inhaltsräume","Musik","Songbooklets","Begleitheft","Songtext mitlesen","MP3 herunterladen","Songbooklet öffnen (PDF)","Original auf Deutsch","Angebote anderer Einrichtungen","Die Links öffnen die Originalangebote, überwiegend auf Deutsch.","Dieser Inhaltsraum entsteht gerade. Unsere eigenen Zyklen und Inhalte werden noch entwickelt. Die folgenden Angebote anderer Einrichtungen sind bereits verfügbar.","Würde · Wahrhaftigkeit · Unterstützung · Selbstbestimmung","Hinweis","Unterstützung in Deutschland","Akute Gefahr","TelefonSeelsorge: kostenfrei, anonym, rund um die Uhr","Ärztlicher Bereitschaftsdienst (nicht lebensbedrohlich)","Weitere Hilfen vor Ort","Bist du in großer Gefahr? Ruf 112 an. Möchtest du mit jemandem reden? Ruf 116 123 an. Du musst kein Formular ausfüllen.","Diese Kurzfassung ist einfach erklärt, aber noch nicht als Leichte Sprache geprüft. Unten findest du geprüfte Leichte-Sprache-Angebote.","Das PDF ist noch nicht auf volle Barrierefreiheit geprüft.","Hilfe für mich","Ich möchte jemanden unterstützen","Ich trauere nach einem Suizid","Hilfe – einfach erklärt","Original-Songtext","Orientierung und Information","In einem neuen Tab"];
+const L=l=>locales[l]||null, T=(l,i)=>L(l)?.ui[i]??de[i];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=k=>'#zwischenraum'+k.slice('welt1'.length);
 const key=()=>location.hash.replace(/^#zwischenraum/,'welt1');
-const a=(k,label)=>'<a '+(label==='Achtsam betreten'||label==='Hilfe finden'?'class="ask" style="color:#082318;padding:.74rem 1.4rem;text-decoration:none;margin-top:.4rem" ':'')+'href="'+hash(k)+'">'+esc(label)+'</a>';
-const ext=r=>'<li><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+' <span class="sr">(neuer Tab)</span></a><p>'+esc(r.provider)+' · '+esc(r.kind)+'<br>'+esc(r.summary)+'</p></li>';
-let large=false,contrast=false;
-let lastAudio;
-function apply(root){
- root.style.fontSize=large?'1.3rem':'';
- root.style.background=contrast?'#000':'';
- root.style.color=contrast?'#fff':'';
- root.style.padding=contrast?'1rem':'';
- root.querySelectorAll('h2,h3,p,a,button').forEach(el=>{
-  el.style.color=contrast?'#fff':'';
-  if(el.tagName==='BUTTON'||el.classList.contains('ask'))el.style.background=contrast?'#000':'';if(el.classList.contains('ask')){el.style.color=contrast?'#fff':'#082318';el.style.border=contrast?'1px solid #fff':'';}
- });
- root.querySelector('#w1-large').setAttribute('aria-pressed',String(large));
- root.querySelector('#w1-contrast').setAttribute('aria-pressed',String(contrast));
+const rooms='welt1/inhaltsraeume', cycle=rooms+'/5/zyklus1', help='welt1/hilfe', easy=help+'/einfach';
+const order={[rooms+'/5']:0,[easy]:2,[rooms+'/1']:6,[rooms+'/2']:9,[rooms+'/3']:12,[rooms+'/4']:15};
+let large=false,contrast=false,lastAudio=null,activeRoot=null,activeLang='de',speechActive=false;
+function title(k,l){
+ const d=data[k];if(!d)return '';
+ const loc=L(l);
+ if(k==='welt1')return loc?loc.world[0]:d.title;
+ if(k===rooms)return T(l,12);
+ const match=k.match(/^welt1\/inhaltsraeume\/([1-5])$/);
+ if(match)return loc?loc.rooms[Number(match[1])-1][0]:d.title;
+ if(k===cycle)return loc?loc.cycle:d.title;
+ if(k===cycle+'/musik')return T(l,13);
+ if(k===cycle+'/songbooklets')return T(l,14);
+ if(k===cycle+'/begleitheft')return T(l,15);
+ if(k===help)return T(l,9);
+ if(k===easy)return T(l,36);
+ return d.title;
 }
-window.renderZwischenraum=(root,lang)=>{
- if(lastAudio){lastAudio.pause();lastAudio=null}
- const k=data[key()]?key():'welt1',n=data[k];
- const rootPage=k==='welt1';
- root.setAttribute('lang','de');
- root.style.overflowWrap='anywhere';
- const parent=k.includes('/')?k.slice(0,k.lastIndexOf('/')):null;
- const translated=lang==='de'?'':{
- en:'The content of this world is currently available in German.',
- es:'El contenido de este mundo está disponible actualmente en alemán.',
- ru:'Содержание этого мира пока доступно на немецком языке.',
- uk:'Зміст цього світу наразі доступний німецькою мовою.'
- }[lang];
- let h=translated?'<p lang="'+lang+'">'+esc(translated)+'</p>':'';
- h+='<section aria-label="Barrierearme Bedienung"><div role="group" aria-label="Darstellung und Vorlesen" style="display:flex;gap:.45rem;flex-wrap:wrap"><button id="w1-large" type="button" aria-pressed="false">Große Schrift</button><button id="w1-contrast" type="button" aria-pressed="false">Kontrast</button><button id="w1-read" type="button">Seite vorlesen</button><button id="w1-stop" type="button" disabled>Vorlesen stoppen</button></div><p role="status" id="w1-status" aria-live="polite"></p>'+a('welt1/hilfe/einfach','Einfach erklärt')+(n.children?.some(([l,d])=>d==='welt1/hilfe')?'':a('welt1/hilfe','Hilfe finden'))+'<audio id="w1-narration" preload="none" hidden></audio></section>';
- if(parent)h+='<div class="return">'+a(parent,'‹ Zurück zu '+data[parent].title)+'</div>';
- h+='<section><h2 tabindex="-1">'+esc(rootPage?n.subtitle:n.title)+'</h2>';
- if(n.description)h+='<p>'+esc(n.description)+'</p>';
- if(n.warning)h+='<aside role="note"><h3>Hinweis</h3><p>'+esc(n.warning)+'</p></aside>';
- if(n.kind==='empty')h+='<p class="values">Dieser Inhaltsraum entsteht gerade. Unsere eigenen Zyklen und Inhalte werden noch entwickelt. Die folgenden Angebote anderer Einrichtungen sind bereits verfügbar.</p>';
- if(n.kind==='audio')h+='<p>Aufnahme '+n.n+'</p><audio controls preload="none" aria-label="'+esc(n.title)+'" src="'+esc(n.file)+'"></audio>';
- if(n.kind==='guide'||n.kind==='booklet')h+='<a href="'+esc(n.file)+'" target="_blank" rel="noopener noreferrer">PDF öffnen <span class="sr">(neuer Tab)</span></a><p>Das PDF ist noch nicht auf volle Barrierefreiheit geprüft.</p>';
- if(n.kind==='help')h+='<p>Unterstützung in Deutschland.</p><dl><dt>Akute Gefahr</dt><dd><a href="tel:112">112</a></dd><dt>TelefonSeelsorge: kostenfrei, anonym, rund um die Uhr</dt><dd><a href="tel:116123">116 123</a> · <a href="tel:08001110111">0800 111 0 111</a> · <a href="tel:08001110222">0800 111 0 222</a></dd><dd><a href="https://www.telefonseelsorge.de/" target="_blank" rel="noopener noreferrer">TelefonSeelsorge</a></dd><dt>Ärztlicher Bereitschaftsdienst (nicht lebensbedrohlich)</dt><dd><a href="tel:116117">116 117</a></dd><dt>Weitere Hilfen vor Ort</dt><dd><a href="https://gesund.bund.de/wege-im-gesundheitswesen/erwachsenenleben/notfaelle/psychische-krisen" target="_blank" rel="noopener noreferrer">Anlaufstellen auf gesund.bund.de</a></dd></dl>';
- if(n.kind==='easy')h+='<p>Bist du in großer Gefahr? <a href="tel:112">Ruf 112 an.</a><br>Möchtest du mit jemandem reden? <a href="tel:116123">TelefonSeelsorge: 116 123.</a> Du musst nicht erst etwas aufschreiben oder ein Formular ausfüllen.</p><p>Diese Kurzfassung ist einfach erklärt, aber noch nicht als Leichte Sprache geprüft. Unten findest du geprüfte Leichte-Sprache-Angebote.</p>';
- if(n.children)h+='<ul>'+n.children.map(([label,dest])=>'<li>'+a(dest,label)+(n.topics?.[dest]?'<p>'+esc(n.topics[dest])+'</p>':'')+'</li>').join('')+'</ul>';
- h+='</section>';
- if(n.resources)h+='<section><h2>Angebote anderer Einrichtungen</h2><p>Die Links öffnen die Originalangebote. Informationen ersetzen keine persönliche Beratung.</p><ul>'+n.resources.map(ext).join('')+'</ul></section>';
- h+='<section><p>Künstlerische Orientierung, keine Therapie.</p></section>';
- root.innerHTML=h;
- const voice=root.querySelector('#w1-narration'),status=root.querySelector('#w1-status'),read=root.querySelector('#w1-read'),stop=root.querySelector('#w1-stop');
- lastAudio=voice;
- const stopReading=()=>{voice.pause();voice.removeAttribute('src');voice.load();read.disabled=false;stop.disabled=true};
- root.querySelector('#w1-large').onclick=()=>{large=!large;apply(root)};
- root.querySelector('#w1-contrast').onclick=()=>{contrast=!contrast;apply(root)};
- read.onclick=()=>{root.querySelector('audio[controls]')?.pause();voice.src=n.narration;voice.play().then(()=>{status.textContent='Die Seite wird vorgelesen.';read.disabled=true;stop.disabled=false}).catch(()=>{status.textContent='Vorlesen ist gerade nicht verfügbar. Du kannst die integrierte Vorlesefunktion deines Geräts verwenden.';stopReading()})};
- stop.onclick=()=>{stopReading();status.textContent='Vorlesen beendet.'};
- voice.addEventListener('ended',()=>{stopReading();status.textContent='Vorlesen fertig.'});
- root.querySelector('audio[controls]')?.addEventListener('play',stopReading);
- apply(root);
+function description(k,l){
+ const loc=L(l); const match=k.match(/^welt1\/inhaltsraeume\/([1-5])$/);
+ if(match&&loc)return loc.rooms[Number(match[1])-1][1];
+ if(k==='welt1'&&loc)return loc.world[2];
+ if(k===easy&&loc)return '';return data[k]?.description||'';
+}
+function childLabel(k,label,dest,l){
+ if(k==='welt1'&&dest===rooms)return T(l,11);
+ if(dest===help)return T(l,9);
+ if(dest===easy)return T(l,36);
+ if(k===help||k===easy){
+  if(dest===rooms+'/1')return T(l,33);
+  if(dest===rooms+'/3')return T(l,34);
+  if(dest===rooms+'/5')return T(l,35);
+ }
+ if(data[dest]?.kind==='audio'||data[dest]?.kind==='booklet')return label;
+ return title(dest,l);
+}
+function a(dest,label,cls=''){return '<a class="'+cls+'" href="'+hash(dest)+'">'+esc(label)+'</a>'}
+const resource=(r,k,i,l)=>{
+ const pair=L(l)?.resources[(order[k]??0)+i];const label=pair?.[0]||r.title,summary=pair?.[1]||r.summary;
+ return '<li class="w1-resource"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' <span class="sr">('+esc(T(l,39))+')</span></a><p class="w1-meta">'+esc(r.provider)+(l==='de'?' · '+esc(r.kind):'')+'</p><p>'+esc(summary)+'</p></li>';
 };
-window.addEventListener('hashchange',()=>{if(lastAudio)lastAudio.pause()});
+const menuStatus=()=>document.getElementById('pb-access-status');
+function syncMenu(){
+ const t=document.getElementById('pb-large'),c=document.getElementById('pb-contrast'),read=document.getElementById('pb-read');
+ if(t)t.setAttribute('aria-pressed',String(large));if(c)c.setAttribute('aria-pressed',String(contrast));
+ if(read){read.textContent=T(activeLang,(speechActive||lastAudio&&!lastAudio.paused)?4:3);read.disabled=!activeRoot}
+}
+function toggle(){
+ document.documentElement.classList.toggle('pb-large',large);document.documentElement.classList.toggle('pb-contrast',contrast);syncMenu();
+}
+function stopReading(){
+ if(lastAudio){lastAudio.pause();lastAudio.removeAttribute('src');lastAudio.load()}
+ if(window.speechSynthesis&&speechActive)window.speechSynthesis.cancel();speechActive=false;syncMenu();
+}
+function startReading(){
+ if(!activeRoot)return;
+ const l=activeLang,s=menuStatus(); if(speechActive||lastAudio&&!lastAudio.paused){stopReading();if(s)s.textContent=T(l,6);return}
+ activeRoot.querySelector('audio[controls]')?.pause();
+ if(l==='de'){
+  const n=data[key()]||data.welt1;if(!n.narration)return;
+  lastAudio.src=n.narration;lastAudio.play().then(()=>{if(s)s.textContent=T(l,7);syncMenu()}).catch(()=>{if(s)s.textContent=T(l,5);stopReading()});
+ }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+  const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(l));
+  if(!voice){if(s)s.textContent=T(l,5);return}
+  const u=new SpeechSynthesisUtterance(activeRoot.innerText);u.lang=voice.lang;u.voice=voice;
+  u.onend=u.onerror=()=>{speechActive=false;syncMenu()};speechActive=true;window.speechSynthesis.speak(u);if(s)s.textContent=T(l,7);syncMenu();
+ }else if(s)s.textContent=T(l,5);
+}
+window.renderBarrierefreiheit=(tools,id,l)=>{
+ stopReading();activeRoot=null;activeLang=l;
+ const langWrap=tools.querySelector('.pb-language'), select=langWrap?.querySelector('select');
+ if(langWrap&&select){
+  const hint=langWrap.querySelector('span');if(hint)hint.remove();
+  // Retain original select as a programmatic bridge to the existing portal language handler.
+  select.hidden=true;
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='pb-language-globe';
+  trigger.setAttribute('aria-label','Sprache · Язык · Мова · Language · Idioma');trigger.setAttribute('aria-expanded','false');
+  trigger.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20M4.6 6.5h14.8M4.6 17.5h14.8"/></svg>';
+  const list=document.createElement('div');list.className='pb-language-list';list.hidden=true;list.id='pb-language-list';trigger.setAttribute('aria-controls',list.id);
+  for(const opt of select.options){const b=document.createElement('button');b.type='button';b.lang=opt.value;b.textContent=opt.textContent;b.dataset.language=opt.value;if(opt.selected)b.setAttribute('aria-current','true');b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change'));};list.append(b)}
+  function show(open){list.hidden=!open;trigger.setAttribute('aria-expanded',String(open))}
+  trigger.onclick=()=>{show(list.hidden);if(!list.hidden)list.querySelector('[aria-current=true]')?.focus()};
+  langWrap.addEventListener('keydown',e=>{if(e.key==='Escape'){show(false);trigger.focus()}});
+  langWrap.append(trigger,list);
+ }
+ const oldMotion=tools.querySelector('.motion');
+ const shell=document.createElement('details');shell.className='pb-access';
+ shell.innerHTML='<summary>'+esc(T(l,0))+'</summary><div class="pb-access-panel"><button type="button" id="pb-large" aria-pressed="false">'+esc(T(l,1))+'</button><button type="button" id="pb-contrast" aria-pressed="false">'+esc(T(l,2))+'</button>'+(id==='zwischenraum'?'<button type="button" id="pb-read">'+esc(T(l,3))+'</button>':'')+'<p id="pb-access-status" role="status" aria-live="polite"></p></div>';
+ tools.append(shell);
+ if(oldMotion)shell.querySelector('.pb-access-panel').insertBefore(oldMotion,shell.querySelector('#pb-access-status'));
+ shell.querySelector('#pb-large').onclick=()=>{large=!large;toggle()};
+ shell.querySelector('#pb-contrast').onclick=()=>{contrast=!contrast;toggle()};
+ const read=shell.querySelector('#pb-read');if(read)read.onclick=startReading;
+ shell.addEventListener('keydown',e=>{if(e.key==='Escape'){shell.open=false;shell.querySelector('summary').focus()}});
+ toggle();
+};
+window.renderZwischenraum=(root,l)=>{
+ const k=data[key()]?key():'welt1',n=data[k],rootPage=k==='welt1',parent=k.includes('/')?k.slice(0,k.lastIndexOf('/')):null;
+ root.setAttribute('lang',l);root.className='w1-content';
+ activeRoot=root;activeLang=l;
+ let h='';
+ if(parent)h+='<div class="w1-back">'+a(parent,'‹ '+T(l,8)+' '+title(parent,l))+'</div>';
+ const heading=rootPage?T(l,23):title(k,l);
+ h+='<section class="w1-main"><h2 tabindex="-1" class="'+(rootPage?'w1-values':'w1-heading')+'">'+esc(heading)+'</h2>';
+ const desc=description(k,l);if(desc)h+='<p class="w1-desc">'+esc(desc)+'</p>';
+ if(n.warning)h+='<aside class="w1-note" role="note"><h3>'+esc(T(l,24))+'</h3><p>'+esc(L(l)?.world[3]||n.warning)+'</p></aside>';
+ if(n.kind==='empty')h+='<p class="w1-develop">'+esc(T(l,22))+'</p>';
+ if(n.kind==='audio'){
+   h+='<p class="w1-meta">'+esc(T(l,19))+'</p><audio controls preload="none" aria-label="'+esc(n.title)+'" src="'+esc(n.file)+'"></audio>';
+   h+='<div class="w1-actions"><a class="w1-secondary" download="'+esc(n.title)+'.mp3" href="'+esc(n.file)+'">'+esc(T(l,17))+'</a><a class="w1-secondary" href="'+esc(n.booklet)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a></div>';
+   h+='<details class="w1-lyrics"><summary>'+esc(T(l,16))+'</summary><div lang="de" class="w1-songtext"><p>'+esc(n.lyrics)+'</p></div></details>';
+ }
+ if(n.kind==='guide'||n.kind==='booklet')h+='<a class="w1-primary" href="'+esc(n.file)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a><p class="w1-meta">'+esc(T(l,19))+' · '+esc(T(l,32))+'</p>';
+ if(n.kind==='help')h+='<p>'+esc(T(l,25))+'</p><dl class="w1-contacts"><dt>'+esc(T(l,26))+'</dt><dd><a href="tel:112">112</a></dd><dt>'+esc(T(l,27))+'</dt><dd><a href="tel:116123">116 123</a> · <a href="tel:08001110111">0800 111 0 111</a> · <a href="tel:08001110222">0800 111 0 222</a></dd><dd><a href="https://www.telefonseelsorge.de/" target="_blank" rel="noopener noreferrer">TelefonSeelsorge</a></dd><dt>'+esc(T(l,28))+'</dt><dd><a href="tel:116117">116 117</a></dd><dt>'+esc(T(l,29))+'</dt><dd><a href="https://gesund.bund.de/wege-im-gesundheitswesen/erwachsenenleben/notfaelle/psychische-krisen" target="_blank" rel="noopener noreferrer">gesund.bund.de</a></dd></dl>';
+ if(n.kind==='easy')h+='<p>'+esc(T(l,30))+'</p><div class="w1-actions"><a href="tel:112">112</a><a href="tel:116123">116 123</a></div><p class="w1-meta">'+esc(T(l,31))+'</p>';
+ if(n.children){
+  const primary=n.children.filter(([,d])=>d!==help);
+  const links=primary.map(([label,dest])=>{
+   const text=childLabel(k,label,dest,l),topic=k===rooms?description(dest,l):'';
+   const cls=rootPage||k===rooms+'/5'?'w1-primary':k===rooms?'w1-room':'w1-nav';
+   return '<li><a class="'+cls+'" href="'+hash(dest)+'"><span>'+esc(text)+'</span>'+(topic?'<small>'+esc(topic)+'</small>':'')+(rootPage?'':'<span class="w1-chevron" aria-hidden="true">›</span>')+'</a></li>';
+  }).join('');
+  if(links)h+='<ul class="w1-links">'+links+'</ul>';
+ }
+ if(k!==help&&k!==easy)h+='<div class="w1-help">'+a(help,T(l,9),'w1-secondary')+'</div>';
+ h+='</section>';
+ if(n.resources)h+='<section class="w1-resources"><h2>'+esc(T(l,20))+'</h2><p class="w1-meta">'+esc(T(l,21))+'</p><ul>'+n.resources.map((r,i)=>resource(r,k,i,l)).join('')+'</ul></section>';
+ h+='<audio id="w1-narration" preload="none" hidden></audio>';
+ root.innerHTML=h;lastAudio=root.querySelector('#w1-narration');lastAudio.addEventListener('ended',()=>{stopReading();syncMenu()});
+ root.querySelector('audio[controls]')?.addEventListener('play',stopReading);
+ const side=document.querySelector('main .side');if(side){side.classList.toggle('w1-side-sub',!rootPage);const sideHelp=side.querySelector('a[href="#hilfe"]');if(sideHelp)sideHelp.remove()}
+ syncMenu();
+};
 })();
