@@ -125,7 +125,9 @@ window.renderZwischenraum=(root,l)=>{
   const links=primary.map(([label,dest])=>{
    const text=childLabel(k,label,dest,l),topic=k===rooms?description(dest,l):'';
    const cls=rootPage||k===rooms+'/5'?'w1-primary':k===rooms?'w1-room':'w1-nav';
-   return '<li><a class="'+cls+'" href="'+hash(dest)+'"><span>'+esc(text)+'</span>'+(topic?'<small>'+esc(topic)+'</small>':'')+(rootPage?'':'<span class="w1-chevron" aria-hidden="true">›</span>')+'</a></li>';
+   const numbered=(k===cycle+'/musik'||k===cycle+'/songbooklets')?text.match(/^(\d{2})[ \t]*[·–-][ \t]*(.+)$/u):null;
+   const content=numbered?'<span class="w1-track-number">'+esc(numbered[1])+' ·</span><span class="w1-track-title">'+esc(numbered[2])+'</span>':'<span>'+esc(text)+'</span>';
+   return '<li><a class="'+cls+(numbered?' w1-track':'')+'" href="'+hash(dest)+'">'+content+(topic?'<small>'+esc(topic)+'</small>':'')+(rootPage?'':'<span class="w1-chevron" aria-hidden="true">›</span>')+'</a></li>';
   }).join('');
   if(links)h+='<ul class="w1-links">'+links+'</ul>';
  }
