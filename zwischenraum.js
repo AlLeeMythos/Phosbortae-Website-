@@ -1,11 +1,13 @@
 (()=>{
 const data=window.zwischenraumDaten, locales=window.zwischenraumLocales;
-const de=["Barrierefreiheit","Große Schrift","Hoher Kontrast","Seite vorlesen","Vorlesen stoppen","Vorlesen ist auf diesem Gerät in dieser Sprache nicht verfügbar.","Vorlesen beendet.","Die Seite wird vorgelesen.","Zurück zu","Hilfe finden","Einfach erklärt","Achtsam betreten","Inhaltsräume","Musik","Songbooklets","Begleitheft","Songtext mitlesen","MP3 herunterladen","Songbooklet öffnen (PDF)","Original auf Deutsch","Angebote anderer Einrichtungen","Die Links öffnen die Originalangebote, überwiegend auf Deutsch.","Dieser Inhaltsraum entsteht gerade. Unsere eigenen Zyklen und Inhalte werden noch entwickelt. Die folgenden Angebote anderer Einrichtungen sind bereits verfügbar.","Würde · Wahrhaftigkeit · Unterstützung · Selbstbestimmung","Hinweis","Unterstützung in Deutschland","Akute Gefahr","TelefonSeelsorge: kostenfrei, anonym, rund um die Uhr","Ärztlicher Bereitschaftsdienst (nicht lebensbedrohlich)","Weitere Hilfen vor Ort","Bist du in großer Gefahr? Ruf 112 an. Möchtest du mit jemandem reden? Ruf 116 123 an. Du musst kein Formular ausfüllen.","Diese Kurzfassung ist einfach erklärt, aber noch nicht als Leichte Sprache geprüft. Unten findest du geprüfte Leichte-Sprache-Angebote.","Das PDF ist noch nicht auf volle Barrierefreiheit geprüft.","Hilfe für mich","Ich möchte jemanden unterstützen","Ich trauere nach einem Suizid","Hilfe – einfach erklärt","Original-Songtext","Orientierung und Information","In einem neuen Tab"];
+const de=["Barrierefreiheit","Große Schrift","Hoher Kontrast","Seite vorlesen","Vorlesen stoppen","Vorlesen ist auf diesem Gerät in dieser Sprache nicht verfügbar.","Vorlesen beendet.","Die Seite wird vorgelesen.","Zurück zu","Hilfe finden","Einfach erklärt","Achtsam betreten","Inhaltsräume","Musik","Songbooklets","Begleitheft","Songtext mitlesen","Auf SoundCloud anhören","Songbooklet öffnen (PDF)","Original auf Deutsch","Angebote anderer Einrichtungen","Die Links öffnen die Originalangebote, überwiegend auf Deutsch.","Dieser Inhaltsraum entsteht gerade. Unsere eigenen Zyklen und Inhalte werden noch entwickelt. Die folgenden Angebote anderer Einrichtungen sind bereits verfügbar.","Würde · Wahrhaftigkeit · Unterstützung · Selbstbestimmung","Hinweis","Unterstützung in Deutschland","Akute Gefahr","TelefonSeelsorge: kostenfrei, anonym, rund um die Uhr","Ärztlicher Bereitschaftsdienst (nicht lebensbedrohlich)","Weitere Hilfen vor Ort","Bist du in großer Gefahr? Ruf 112 an. Möchtest du mit jemandem reden? Ruf 116 123 an. Du musst kein Formular ausfüllen.","Diese Kurzfassung ist einfach erklärt, aber noch nicht als Leichte Sprache geprüft. Unten findest du geprüfte Leichte-Sprache-Angebote.","Das PDF ist noch nicht auf volle Barrierefreiheit geprüft.","Hilfe für mich","Ich möchte jemanden unterstützen","Ich trauere nach einem Suizid","Hilfe – einfach erklärt","Original-Songtext","Orientierung und Information","In einem neuen Tab"];
 const L=l=>locales[l]||null, T=(l,i)=>L(l)?.ui[i]??de[i];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=k=>'#zwischenraum'+k.slice('welt1'.length);
 const key=()=>location.hash.replace(/^#zwischenraum/,'welt1');
 const rooms='welt1/inhaltsraeume', cycle=rooms+'/5/zyklus1', help='welt1/hilfe', easy=help+'/einfach';
+const scArtist='https://soundcloud.com/phosbortae-official/', scAlbum=scArtist+'sets/die-bleibenden', scTracks=['der-anruf-1','warum-blieb-kein-warum-2','keine-schuld-passt-in-einen-satz-3','ich-bin-auch-wutend-auf-dich-4','wir-trauern-nicht-gleich-5','was-sagen-wir-den-kindern-6','der-jahrestag-kennt-meinen-namen-7','der-platz-bleibt-ich-auch-8'];
+const scLink=(url,l)=>'<a class="w1-secondary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,17))+' <span class="sr">('+esc(T(l,39))+')</span></a>';
 const order={[rooms+'/5']:0,[easy]:2,[rooms+'/1']:6,[rooms+'/2']:9,[rooms+'/3']:12,[rooms+'/4']:15};
 let large=false,contrast=false,lastAudio=null,activeRoot=null,activeLang='de',speechActive=false;
 function title(k,l){
@@ -113,8 +115,8 @@ window.renderZwischenraum=(root,l)=>{
  if(n.warning)h+='<aside class="w1-note" role="note"><h3>'+esc(T(l,24))+'</h3><p>'+esc(L(l)?.world[3]||n.warning)+'</p></aside>';
  if(n.kind==='empty')h+='<p class="w1-develop">'+esc(T(l,22))+'</p>';
  if(n.kind==='audio'){
-   h+='<p class="w1-meta">'+esc(T(l,19))+'</p><audio controls preload="none" aria-label="'+esc(n.title)+'" src="'+esc(n.file)+'"></audio>';
-   h+='<div class="w1-actions"><a class="w1-secondary" download="'+esc(n.title)+'.mp3" href="'+esc(n.file)+'">'+esc(T(l,17))+'</a><a class="w1-secondary" href="'+esc(n.booklet)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a></div>';
+   h+='<p class="w1-meta">'+esc(T(l,19))+'</p><audio controls controlslist="nodownload" preload="none" aria-label="'+esc(n.title)+'" src="'+esc(n.file)+'"></audio>';
+   h+='<div class="w1-actions">'+scLink(scArtist+scTracks[n.n-1]+'?in=phosbortae-official/sets/die-bleibenden',l)+'<a class="w1-secondary" href="'+esc(n.booklet)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a></div>';
    h+='<details class="w1-lyrics"><summary>'+esc(T(l,16))+'</summary><div lang="de" class="w1-songtext"><p>'+esc(n.lyrics)+'</p></div></details>';
  }
  if(n.kind==='guide'||n.kind==='booklet')h+='<a class="w1-primary" href="'+esc(n.file)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a><p class="w1-meta">'+esc(T(l,19))+' · '+esc(T(l,32))+'</p>';
@@ -131,6 +133,7 @@ window.renderZwischenraum=(root,l)=>{
   }).join('');
   if(links)h+='<ul class="w1-links">'+links+'</ul>';
  }
+ if(k===cycle+'/musik')h+='<div class="w1-actions">'+scLink(scAlbum,l)+'</div>';
  if(k!==help&&k!==easy)h+='<div class="w1-help">'+a(help,T(l,9),'w1-secondary')+'</div>';
  h+='</section>';
  if(n.resources)h+='<section class="w1-resources"><h2>'+esc(T(l,20))+'</h2><p class="w1-meta">'+esc(T(l,21))+'</p><ul>'+n.resources.map((r,i)=>resource(r,k,i,l)).join('')+'</ul></section>';
