@@ -64,10 +64,13 @@ const resource=(r,k,i,l)=>{
  return '<li class="w1-resource"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' <span class="sr">('+esc(T(l,39))+')</span></a><p class="w1-meta">'+esc(r.provider)+(l==='de'?' · '+esc(r.kind):'')+'</p><p>'+esc(summary)+'</p></li>';
 };
 const menuStatus=()=>document.getElementById('pb-access-status');
+function localVoice(l){try{return window.SpeechSynthesisUtterance&&window.speechSynthesis?.getVoices().find(v=>v.localService===true&&v.lang.toLowerCase().startsWith(l))||null}catch{return null}}
+function storedNarration(){return activeLang==='de'&&activeRoot?.id==='welt1-inhalt'&&lastAudio&&(data[key()]||data.welt1).narration||null}
+function readingAvailable(){return !!(activeRoot&&(speechActive||lastAudio&&!lastAudio.paused||storedNarration()||localVoice(activeLang)))}
 function syncMenu(){
  const t=document.getElementById('pb-large'),c=document.getElementById('pb-contrast'),read=document.getElementById('pb-read');
  if(t)t.setAttribute('aria-pressed',String(large));if(c)c.setAttribute('aria-pressed',String(contrast));
- if(read){read.textContent=T(activeLang,(speechActive||lastAudio&&!lastAudio.paused)?4:3);read.disabled=!activeRoot}
+ if(read){const available=readingAvailable();read.hidden=!available;read.disabled=!available;read.textContent=T(activeLang,(speechActive||lastAudio&&!lastAudio.paused)?4:3)}
 }
 function toggle(){
  document.documentElement.classList.toggle('pb-large',large);document.documentElement.classList.toggle('pb-contrast',contrast);syncMenu();
@@ -77,19 +80,20 @@ function stopReading(){
  if(window.speechSynthesis&&speechActive)window.speechSynthesis.cancel();speechActive=false;syncMenu();
 }
 function startReading(){
- if(!activeRoot)return;
+ if(!readingAvailable())return;
  const l=activeLang,s=menuStatus(); if(speechActive||lastAudio&&!lastAudio.paused){stopReading();if(s)s.textContent=T(l,6);return}
  activeRoot.querySelectorAll('audio[controls]').forEach(a=>a.pause());
- if(l==='de'&&activeRoot.id==='welt1-inhalt'&&lastAudio&&(data[key()]||data.welt1).narration){
+ if(storedNarration()){
   const n=data[key()]||data.welt1;if(!n.narration)return;
   lastAudio.src=n.narration;lastAudio.play().then(()=>{if(s)s.textContent=T(l,7);syncMenu()}).catch(()=>{if(s)s.textContent=T(l,5);stopReading()});
  }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
-  const voice=window.speechSynthesis.getVoices().find(v=>v.localService===true&&v.lang.toLowerCase().startsWith(l));
-  if(!voice){if(s)s.textContent=T(l,5);return}
+  const voice=localVoice(l);
+  if(!voice){syncMenu();return}
   const u=new SpeechSynthesisUtterance(activeRoot.innerText);u.lang=voice.lang;u.voice=voice;
   u.onend=()=>{speechActive=false;syncMenu();if(s)s.textContent=T(l,6)};u.onerror=()=>{speechActive=false;syncMenu();if(s)s.textContent=T(l,5)};speechActive=true;window.speechSynthesis.speak(u);if(s)s.textContent=T(l,7);syncMenu();
  }else if(s)s.textContent=T(l,5);
 }
+if(window.speechSynthesis?.addEventListener)window.speechSynthesis.addEventListener('voiceschanged',syncMenu);
 window.renderBarrierefreiheit=(tools,id,l)=>{
  stopReading();activeRoot=id==='zwischenraum'?null:document.querySelector('main');activeLang=l;
  const langWrap=tools.querySelector('.pb-language'), select=langWrap?.querySelector('select');
@@ -109,12 +113,13 @@ window.renderBarrierefreiheit=(tools,id,l)=>{
  }
  const oldMotion=tools.querySelector('.motion');
  const shell=document.createElement('details');shell.className='pb-access';
- shell.innerHTML='<summary>'+esc(T(l,0))+'</summary><div class="pb-access-panel"><button type="button" id="pb-large" aria-pressed="false">'+esc(T(l,1))+'</button><button type="button" id="pb-contrast" aria-pressed="false">'+esc(T(l,2))+'</button>'+'<button type="button" id="pb-read">'+esc(T(l,3))+'</button>'+'<p id="pb-access-status" role="status" aria-live="polite"></p></div>';
+ shell.innerHTML='<summary>'+esc(T(l,0))+'</summary><div class="pb-access-panel"><button type="button" id="pb-large" aria-pressed="false">'+esc(T(l,1))+'</button><button type="button" id="pb-contrast" aria-pressed="false">'+esc(T(l,2))+'</button>'+'<button type="button" id="pb-read" hidden disabled>'+esc(T(l,3))+'</button>'+'<p id="pb-access-status" role="status" aria-live="polite"></p></div>';
  tools.append(shell);
  if(oldMotion)shell.querySelector('.pb-access-panel').insertBefore(oldMotion,shell.querySelector('#pb-access-status'));
  shell.querySelector('#pb-large').onclick=()=>{large=!large;toggle()};
  shell.querySelector('#pb-contrast').onclick=()=>{contrast=!contrast;toggle()};
  const read=shell.querySelector('#pb-read');if(read)read.onclick=startReading;
+ shell.addEventListener('toggle',()=>{if(shell.open)syncMenu()});
  shell.addEventListener('keydown',e=>{if(e.key==='Escape'){shell.open=false;shell.querySelector('summary').focus()}});
  toggle();
 };

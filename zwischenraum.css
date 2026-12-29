@@ -65,3 +65,5 @@ html.pb-contrast a:not(:has(img)):not(.planet){text-decoration:underline!importa
 html.pb-contrast :is(a,button,select,summary,input,textarea):focus-visible{outline:3px solid #ffdf60!important;outline-offset:3px}
 html.pb-contrast .pb-access-panel button[aria-pressed=true]{border:3px solid #ffdf60!important}
 .w1-content .w1-stanza-label{font:600 1.05rem/1.35 'Segoe UI',Arial,sans-serif;color:var(--silver);margin:1.35em 0 .3em}.w1-content .w1-stanza-label+p{margin-top:.25em}
+
+.pb-access-panel button[hidden]{display:none!important}
