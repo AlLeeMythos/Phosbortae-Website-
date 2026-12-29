@@ -21,7 +21,8 @@ const number=n=>tr('Welt ','Мир ','Світ ','World ','Mundo ')+(n+1);
 const label=id=>(ids.includes(id)?number(ids.indexOf(id))+' – ':'')+t(names[id]);
 const orb=i=>i===3?'<span class="orb new" aria-hidden="true"></span>':'<span class="orb" aria-hidden="true" style="--pos:'+i*50+'%"></span>';
 const bookFor=hash=>window.library.find(item=>item.key&&hash==='#bibliothek/'+item.key);
-const route=()=>bookFor(location.hash)?'bibliothek':Object.hasOwn(names,location.hash.slice(1))?location.hash.slice(1):'start';
+const worldRoute=h=>h==='#zwischenraum'||h.startsWith('#zwischenraum/');
+ const route=()=>worldRoute(location.hash)?'zwischenraum':bookFor(location.hash)?'bibliothek':Object.hasOwn(names,location.hash.slice(1))?location.hash.slice(1):'start';
 const nav=id=>'<a href="#'+id+'" '+(route()===id?'aria-current="page"':'')+'>'+label(id)+'</a>';
 const motto=()=>tr('Wir schaffen ein Universum, das neue Welten hervorbringt.','Мы создаём вселенную, в которой рождаются новые миры.','Ми створюємо всесвіт, у якому народжуються нові світи.','We create a universe that gives rise to new worlds.','Creamos un universo que da origen a nuevos mundos.');
 function ext(l){
@@ -65,7 +66,7 @@ const missing=()=>tr('Noch nicht entstanden','Ещё не возник','Ще н
 const home=()=>{
  const tiles=[...ids,null].map((id,i)=>{
   const title='<span class="welt-titel"><strong>'+number(i)+'</strong> <span class="worldname">'+(id?t(names[id]):missing())+'</span></span>';
-  return id?'<a class="planet" href="#'+id+'">'+orb(i)+title+'</a>':'<div class="planet">'+orb(i)+title+'</div>';
+  return id?'<a class="planet" href="#'+id+'">'+orb(i)+title+(id==='zwischenraum'?'<span class="values" style="display:block;margin-top:.5em">'+esc(t(captions[0]))+'</span><span style="display:block;font-size:.88em">'+esc(tr('W\u00fcrde \u00b7 Wahrhaftigkeit \u00b7 Unterst\u00fctzung \u00b7 Selbstbestimmung','\u0414\u043e\u0441\u0442\u043e\u0438\u043d\u0441\u0442\u0432\u043e \u00b7 \u041f\u0440\u0430\u0432\u0434\u0438\u0432\u043e\u0441\u0442\u044c \u00b7 \u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430 \u00b7 \u0421\u0430\u043c\u043e\u043e\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u0438\u0435','\u0413\u0456\u0434\u043d\u0456\u0441\u0442\u044c \u00b7 \u041f\u0440\u0430\u0432\u0434\u0438\u0432\u0456\u0441\u0442\u044c \u00b7 \u041f\u0456\u0434\u0442\u0440\u0438\u043c\u043a\u0430 \u00b7 \u0421\u0430\u043c\u043e\u0432\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043d\u044f','Dignity \u00b7 Truthfulness \u00b7 Support \u00b7 Self-determination','Dignidad \u00b7 Sinceridad \u00b7 Apoyo \u00b7 Autodeterminaci\u00f3n'))+'</span>':'')+'</a>' :'<div class="planet">'+orb(i)+title+'</div>';
  }).join('');
  const intro='<div class="intro"><h1>'+markenlink('ueber','intro-marke',wortmarke)+'</h1><p class="motto">'+motto()+'</p></div>';
  const orakel='<a class="gate orakel-abschluss" href="#orakel"><strong>'+tr('Das Orakel','Оракул','Оракул','The Oracle','El Oráculo')+'</strong><span>'+window.oracleStatus(langs.indexOf(lang))+'</span></a>';
@@ -78,6 +79,7 @@ function returnBar(id){
 }
 function render(){
  const id=route(),i=ids.indexOf(id),li=langs.indexOf(lang);
+ if(main.dataset.page==='zwischenraum')main.querySelectorAll('audio').forEach(a=>a.pause());
  $('audio')?.pause();main.dataset.page=id;document.documentElement.lang=lang;document.title=label(id)+' · PHOSBORTAE';
  $('#skip').textContent=tr('Zum Inhalt','К содержанию','До змісту','Skip to content','Ir al contenido');
  const brand=(cls,img)=>id==='start'?'<span class="'+cls+'">'+img+'</span>':markenlink('start',cls,img);
@@ -102,10 +104,11 @@ function render(){
   window.zeigeKatalog(document.getElementById('katalog'),li);
   return;
  }
- const content=id==='bibliothek'?'<h2>'+tr('Downloads','Скачать','Завантаження','Downloads','Descargas')+'</h2>'+renderLibrary(li):id==='orakel'?renderOracle(li):id==='mitmachen'?join():(worlds[id]||[]).map((a,j)=>article(a,j,id)).join('');
+ const content=id==='zwischenraum'?'<div id="welt1-inhalt"></div>':id==='bibliothek'?'<h2>'+tr('Downloads','Скачать','Завантаження','Downloads','Descargas')+'</h2>'+renderLibrary(li):id==='orakel'?renderOracle(li):id==='mitmachen'?join():(worlds[id]||[]).map((a,j)=>article(a,j,id)).join('');
  const sideImage=i>=0?orb(i):id==='ueber'?wortmarke:'<img alt="" src="art/'+(id==='orakel'?'orakel':'Wappen')+'.png">';
  main.innerHTML=returnBar(id)+'<div class="layout '+(id==='mitmachen'?'mitmachen-block':'')+'"><div class="side">'+sideImage+'<h1>'+(i<0?label(id):'<span class="welt-titel"><strong>'+number(i)+'</strong> <span class="worldname">'+t(names[id])+'</span></span>')+'</h1>'+(id==='zwischenraum'?nav('hilfe'):'')+'</div><div class="read">'+content+'</div></div>';
- 
+
+ if(id==='zwischenraum'){window.renderZwischenraum(document.getElementById('welt1-inhalt'),lang);messeKopf();return}
  let player=$('audio');if(player){
  const status=player.nextElementSibling;
  document.querySelectorAll('[data-song]').forEach(b=>b.onclick=async()=>{
@@ -119,7 +122,7 @@ function render(){
  }
 }
 function focusStart(){
- main.focus({preventScroll:true});
+ (route()==='zwischenraum'?document.querySelector('#welt1-inhalt section h2')||main:main).focus({preventScroll:true});
  scrollTo({top:0,behavior:'instant'});
 }
 $('#skip').onclick=e=>{e.preventDefault();focusStart()};let lastHash=location.hash;
@@ -159,14 +162,14 @@ document.addEventListener('click',e=>{
  if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
  const href=a.getAttribute('href');
  if(!href.startsWith('#')){if(!a.target)remember(a);return}
- const id=bookFor(href)?'bibliothek':href.slice(1);
+ const id=worldRoute(href)?'zwischenraum':bookFor(href)?'bibliothek':href.slice(1);
  if(!Object.hasOwn(names,id))return;
  e.preventDefault();
- if(id===route()&&(!bookFor(location.hash)||href===location.hash)){focusStart();return}
+ if(id===route()&&(worldRoute(href)?href===location.hash:(!bookFor(location.hash)||href===location.hash))){focusStart();return}
  if(a.hasAttribute('data-zurueck')&&history.state?.portalFrom===id){history.back();return}
  remember(a);
  try{history.pushState({portalRoute:id,portalFrom:route()},'',href);showRoute()}
- catch{location.hash=id}
+ catch{location.hash=worldRoute(href)?href.slice(1):id}
 });
 window.addEventListener('popstate',showRoute);
 window.addEventListener('hashchange',()=>{if(location.hash!==lastHash)showRoute()});
