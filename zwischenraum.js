@@ -64,19 +64,19 @@ function stopReading(){
 function startReading(){
  if(!activeRoot)return;
  const l=activeLang,s=menuStatus(); if(speechActive||lastAudio&&!lastAudio.paused){stopReading();if(s)s.textContent=T(l,6);return}
- activeRoot.querySelector('audio[controls]')?.pause();
- if(l==='de'){
+ activeRoot.querySelectorAll('audio[controls]').forEach(a=>a.pause());
+ if(l==='de'&&activeRoot.id==='welt1-inhalt'&&lastAudio&&(data[key()]||data.welt1).narration){
   const n=data[key()]||data.welt1;if(!n.narration)return;
   lastAudio.src=n.narration;lastAudio.play().then(()=>{if(s)s.textContent=T(l,7);syncMenu()}).catch(()=>{if(s)s.textContent=T(l,5);stopReading()});
  }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
-  const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(l));
+  const voice=window.speechSynthesis.getVoices().find(v=>v.localService===true&&v.lang.toLowerCase().startsWith(l));
   if(!voice){if(s)s.textContent=T(l,5);return}
   const u=new SpeechSynthesisUtterance(activeRoot.innerText);u.lang=voice.lang;u.voice=voice;
-  u.onend=u.onerror=()=>{speechActive=false;syncMenu()};speechActive=true;window.speechSynthesis.speak(u);if(s)s.textContent=T(l,7);syncMenu();
+  u.onend=()=>{speechActive=false;syncMenu();if(s)s.textContent=T(l,6)};u.onerror=()=>{speechActive=false;syncMenu();if(s)s.textContent=T(l,5)};speechActive=true;window.speechSynthesis.speak(u);if(s)s.textContent=T(l,7);syncMenu();
  }else if(s)s.textContent=T(l,5);
 }
 window.renderBarrierefreiheit=(tools,id,l)=>{
- stopReading();activeRoot=null;activeLang=l;
+ stopReading();activeRoot=id==='zwischenraum'?null:document.querySelector('main');activeLang=l;
  const langWrap=tools.querySelector('.pb-language'), select=langWrap?.querySelector('select');
  if(langWrap&&select){
   const hint=langWrap.querySelector('span');if(hint)hint.remove();
@@ -94,7 +94,7 @@ window.renderBarrierefreiheit=(tools,id,l)=>{
  }
  const oldMotion=tools.querySelector('.motion');
  const shell=document.createElement('details');shell.className='pb-access';
- shell.innerHTML='<summary>'+esc(T(l,0))+'</summary><div class="pb-access-panel"><button type="button" id="pb-large" aria-pressed="false">'+esc(T(l,1))+'</button><button type="button" id="pb-contrast" aria-pressed="false">'+esc(T(l,2))+'</button>'+(id==='zwischenraum'?'<button type="button" id="pb-read">'+esc(T(l,3))+'</button>':'')+'<p id="pb-access-status" role="status" aria-live="polite"></p></div>';
+ shell.innerHTML='<summary>'+esc(T(l,0))+'</summary><div class="pb-access-panel"><button type="button" id="pb-large" aria-pressed="false">'+esc(T(l,1))+'</button><button type="button" id="pb-contrast" aria-pressed="false">'+esc(T(l,2))+'</button>'+'<button type="button" id="pb-read">'+esc(T(l,3))+'</button>'+'<p id="pb-access-status" role="status" aria-live="polite"></p></div>';
  tools.append(shell);
  if(oldMotion)shell.querySelector('.pb-access-panel').insertBefore(oldMotion,shell.querySelector('#pb-access-status'));
  shell.querySelector('#pb-large').onclick=()=>{large=!large;toggle()};
