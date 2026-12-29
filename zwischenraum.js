@@ -3,6 +3,21 @@ const data=window.zwischenraumDaten, locales=window.zwischenraumLocales;
 const de=["Barrierefreiheit","Große Schrift","Hoher Kontrast","Seite vorlesen","Vorlesen stoppen","Vorlesen ist auf diesem Gerät in dieser Sprache nicht verfügbar.","Vorlesen beendet.","Die Seite wird vorgelesen.","Zurück zu","Hilfe finden","Einfach erklärt","Achtsam betreten","Inhaltsräume","Musik","Songbooklets","Begleitheft","Songtext mitlesen","Auf SoundCloud anhören","Songbooklet öffnen (PDF)","Original auf Deutsch","Angebote anderer Einrichtungen","Die Links öffnen die Originalangebote, überwiegend auf Deutsch.","Dieser Inhaltsraum entsteht gerade. Unsere eigenen Zyklen und Inhalte werden noch entwickelt. Die folgenden Angebote anderer Einrichtungen sind bereits verfügbar.","Würde · Wahrhaftigkeit · Unterstützung · Selbstbestimmung","Hinweis","Unterstützung in Deutschland","Akute Gefahr","TelefonSeelsorge: kostenfrei, anonym, rund um die Uhr","Ärztlicher Bereitschaftsdienst (nicht lebensbedrohlich)","Weitere Hilfen vor Ort","Bist du in großer Gefahr? Ruf 112 an. Möchtest du mit jemandem reden? Ruf 116 123 an. Du musst kein Formular ausfüllen.","Diese Kurzfassung ist einfach erklärt, aber noch nicht als Leichte Sprache geprüft. Unten findest du geprüfte Leichte-Sprache-Angebote.","Das PDF ist noch nicht auf volle Barrierefreiheit geprüft.","Hilfe für mich","Ich möchte jemanden unterstützen","Ich trauere nach einem Suizid","Hilfe – einfach erklärt","Original-Songtext","Orientierung und Information","In einem neuen Tab"];
 const L=l=>locales[l]||null, T=(l,i)=>L(l)?.ui[i]??de[i];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Reading edition: only familiar structural labels, never studio directions.
+// The stored original and every sung line remain unchanged.
+function readingLyrics(source){
+ const marker=/^(INTRO|OUTRO|VERSE\s+\d+|PRE-(?:HOOK|CHORUS)(?:\s+\d+)?|(?:FINAL\s+)?(?:HOOK|CHORUS)(?:\s+\d+)?|BRIDGE)(?:\s+[-–—·]\s+(?:BOTH|MALE|FEMALE|ALTERNATING))?$/u;
+ let out='',lines=[];
+ const flush=()=>{if(lines.length){out+='<p>'+esc(lines.join('\n'))+'</p>';lines=[]}};
+ for(const line of String(source??'').split(/\r?\n/)){
+  const match=marker.exec(line.trim());
+  if(match){flush();const tag=match[1];const verse=/^VERSE\s+(\d+)$/.exec(tag);
+   const title=verse?'Strophe '+verse[1]:/^(?:FINAL\s+)?(?:HOOK|CHORUS)(?:\s+\d+)?$/.test(tag)?'Refrain':'';
+   if(title)out+='<h3 class="w1-stanza-label">'+esc(title)+'</h3>';
+  }else if(!line.trim()){flush()}else{lines.push(line)}
+ }
+ flush();return out;
+}
 const hash=k=>'#zwischenraum'+k.slice('welt1'.length);
 const key=()=>location.hash.replace(/^#zwischenraum/,'welt1');
 const rooms='welt1/inhaltsraeume', cycle=rooms+'/5/zyklus1', help='welt1/hilfe', easy=help+'/einfach';
@@ -117,7 +132,7 @@ window.renderZwischenraum=(root,l)=>{
  if(n.kind==='audio'){
    h+='<p class="w1-meta">'+esc(T(l,19))+'</p><audio controls controlslist="nodownload" preload="none" aria-label="'+esc(n.title)+'" src="'+esc(n.file)+'"></audio>';
    h+='<div class="w1-actions">'+scLink(scArtist+scTracks[n.n-1]+'?in=phosbortae-official/sets/die-bleibenden',l)+'<a class="w1-secondary" href="'+esc(n.booklet)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a></div>';
-   h+='<details class="w1-lyrics"><summary>'+esc(T(l,16))+'</summary><div lang="de" class="w1-songtext"><p>'+esc(n.lyrics)+'</p></div></details>';
+   h+='<details class="w1-lyrics"><summary>'+esc(T(l,16))+'</summary><div lang="de" class="w1-songtext">'+readingLyrics(n.lyrics)+'</div></details>';
  }
  if(n.kind==='guide'||n.kind==='booklet')h+='<a class="w1-primary" href="'+esc(n.file)+'" target="_blank" rel="noopener noreferrer">'+esc(T(l,18))+'</a><p class="w1-meta">'+esc(T(l,19))+' · '+esc(T(l,32))+'</p>';
  if(n.kind==='help')h+='<p>'+esc(T(l,25))+'</p><dl class="w1-contacts"><dt>'+esc(T(l,26))+'</dt><dd><a href="tel:112">112</a></dd><dt>'+esc(T(l,27))+'</dt><dd><a href="tel:116123">116 123</a> · <a href="tel:08001110111">0800 111 0 111</a> · <a href="tel:08001110222">0800 111 0 222</a></dd><dd><a href="https://www.telefonseelsorge.de/" target="_blank" rel="noopener noreferrer">TelefonSeelsorge</a></dd><dt>'+esc(T(l,28))+'</dt><dd><a href="tel:116117">116 117</a></dd><dt>'+esc(T(l,29))+'</dt><dd><a href="https://gesund.bund.de/wege-im-gesundheitswesen/erwachsenenleben/notfaelle/psychische-krisen" target="_blank" rel="noopener noreferrer">gesund.bund.de</a></dd></dl>';
