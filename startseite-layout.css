@@ -67,7 +67,8 @@ header :is(.pb-language-globe,.pb-search-trigger):hover{color:var(--gold)}
     align-content:center;
     padding-block:clamp(1.5rem,4svh,3rem);
   }
-  main[data-page="start"] > .auftakt > .intro h1 .mini{width:min(90vw,100%)}
+  main[data-page="start"] > .auftakt > .intro h1{width:min(90vw,100%)}
+  main[data-page="start"] > .auftakt > .intro .intro-marke, main[data-page="start"] > .auftakt > .intro h1 .mini{width:100%}
 }
 @media(max-width:690px),(max-aspect-ratio:4/5){
   main[data-page="start"] > .auftakt > .gate{

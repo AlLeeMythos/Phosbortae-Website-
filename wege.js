@@ -129,7 +129,15 @@ function render(){
  }
 }
 function focusStart(){
- (route()==='zwischenraum'?document.querySelector('#welt1-inhalt section h2')||main:main).focus({preventScroll:true});
+ let target=main;
+ if(['#zwischenraum','#frieden','#resonanz'].includes(location.hash)){
+  target=document.querySelector('.side h1')||main;
+  target.tabIndex=-1;
+ }else if(route()==='zwischenraum'){
+  target=document.querySelector('#welt1-inhalt section h2')||main;
+  target.tabIndex=-1;
+ }
+ target.focus({preventScroll:true});
  scrollTo({top:0,behavior:'instant'});
 }
 $('#skip').onclick=e=>{e.preventDefault();focusStart()};let lastHash=location.hash;

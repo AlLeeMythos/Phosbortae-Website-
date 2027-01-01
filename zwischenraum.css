@@ -67,3 +67,10 @@ html.pb-contrast .pb-access-panel button[aria-pressed=true]{border:3px solid #ff
 .w1-content .w1-stanza-label{font:600 1.05rem/1.35 'Segoe UI',Arial,sans-serif;color:var(--silver);margin:1.35em 0 .3em}.w1-content .w1-stanza-label+p{margin-top:.25em}
 
 .pb-access-panel button[hidden]{display:none!important}
+@media(max-width:910px){
+  html.pb-large header .tools,html.pb-large header .pb-access{position:static}
+  html.pb-large header .pb-access-panel{
+    position:absolute;inset:auto .5rem auto auto;top:100%;width:min(22rem,calc(100% - 1rem));
+    max-height:calc(100dvh - var(--kopfhoehe,8rem) - .5rem);box-sizing:border-box;overflow:auto
+  }
+}

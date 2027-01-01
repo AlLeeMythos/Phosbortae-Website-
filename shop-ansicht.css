@@ -51,3 +51,9 @@
 @media(max-width:350px){.katalog-kollektionlabel{font-size:.97rem;padding:.4rem}.katalog-zoomleiste{gap:.3rem}.katalog-zoomwert{min-width:3em}.katalog-karte-meta{flex-wrap:wrap;gap:.35rem}}
 html.pb-contrast .katalog-karte,html.pb-contrast .katalog-kategorien button,html.pb-contrast .katalog-detail{background:#000!important;color:#fff!important;border-color:#fff!important}
 html.pb-contrast .katalog-kollektionlabel,html.pb-contrast .katalog-karte strong,html.pb-contrast #katalog .katalog-kollektionsname{color:#fff!important}
+.katalog-kollektionlabel{overflow-wrap:normal;word-break:normal;hyphens:none}
+.katalog-kategorien{grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr))}
+@media(max-width:600px){
+  .katalog-kategorien button:last-child:nth-child(odd){display:block;grid-column:auto}
+  .katalog-kategorien button:last-child:nth-child(odd) .katalog-kollektionlabel{border-top:1px solid #bca05260}
+}
